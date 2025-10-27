@@ -4,7 +4,7 @@
 * Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und etvl. plus X Sekunden
 * Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
   * Die Kundenbewertung geht von 0 (Wartezeit abgelaufen) bis X Sterne (Kunde in X Sekunden bedient)
-* Bestellungen werden mit einem Randomizer erstellt mit sinnvollen Limits (z.B. Döner mit max. 3 Tomaten)
+* Bestellungen werden mit einem Randomizer erstellt
 * Die Endbewertung der Runde wird aus der Anzahl an Coins und dem Durchschnitt der einzelnen Bewertungen berechnet
 
 ## KOOP
@@ -28,6 +28,20 @@
   * jedes Level hat einzelne Bewertung
   * man benötigt eine bestimmte Mindestbewertung um das Level zu bestehen (wie bei Overcooked)
 
+## Bestellungen
+* Werden randomisiert erstellt
+* Komplexität richtet sich nach Level (LVL-basierter Spielmodus) bzw. Spoielzeit (unendlichkeitsmodus)
+* Rezepte
+* Döner mit alles enthält: Brot, Fleisch, Tomate, Salat, Zwiebeln, Gurke, Soße
+* es gibt folgende Einschränkungen bei der Anzahl
+  * Brot (1)
+  * Fleisch (1-2)
+  * Tomate, Gurke  (0-3)
+  * Salat, Soße, Zwiebeln (0-1)
+
+## Zubereitung
+* Fleisch muss vom Spiess geschnitten werden
+* Fleisch kann gelagert werden
 
 # UI Darstellung
 ## Hauptmenü
