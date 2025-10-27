@@ -3,11 +3,13 @@ Welcome to the HSDOENER wiki!
 * Es läuft ein Timer beim Start der Runde ab (X Sekunden)
 * Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und plus X Sekunden
 * Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
-* Die Kundenbewertung geht von 0 (Wartezeit abgelaufen) bis X Sterne (Kunde in X Sekunden bedient)
+  * Die Kundenbewertung geht von 0 (Wartezeit abgelaufen) bis X Sterne (Kunde in X Sekunden bedient)
 * Bestellungen werden mit einem Randomizer erstellt mit sinnvollen Limits (z.B. Döner mit max. 3 Tomaten)
-* die Endbewertung der Runde wird aus der Anzahl an Coins und dem Durchschnitt der einzelnen Bewertungen berechnet
+* Die Endbewertung der Runde wird aus der Anzahl an Coins und dem Durchschnitt der einzelnen Bewertungen berechnet
 
 # UI Darstellung
 * Timer
 * Coins
-* Bestellungen(Timer als Phase)
+* Bestellungen
+  * Liste von Icons der Zutaten + Anzahl der jeweiligen Zutat
+  * Anzeige der Laune des Kunden, kein Timer sondern über Farbe (dunkel grün = sehr zufrienden, dunkel rot = sehr unzufrieden)
