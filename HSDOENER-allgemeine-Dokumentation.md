@@ -10,6 +10,11 @@
 ## KOOP
 * Es können 2 Spieler im lokalen Koop spielen
 * Es gibt keinen Splitscreen, die Spieler teilen sich die gleiche Ansicht
+* Schwierigkeit erhöht sich, wenn 2 Spielermodus gespielt wird
+  * weniger Gesamtzeit
+  * mehr Bestellungen
+  * komplexere Bestellungen
+  * andere Berechnung der Gesamtbewertung
 
 
 # UI Darstellung
