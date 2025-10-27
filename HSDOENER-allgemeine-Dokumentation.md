@@ -17,16 +17,16 @@
   * andere Berechnung der Gesamtbewertung
 
 ## Level
-_* Es gibt 2 Spielmodi_
-_* Unendlichkeitsmodus_
-  _* das Spiel geht bis der Gesamttimer abläuft_
-  _* bei erfolgreicher Bestellung erhöht sich der Gesamttimer_
-  _* mit fortlaufen des Levels wird das Spiel immer schwieriger_
-_* Level basiert_
-  _* es gibt Vordefinierte einzelne Level_
-  _* mit jedem Level wird es schwieriger_
-  _* jedes Level hat einzelne Bewertung_
-  _* man benötigt eine bestimmte Mindestbewertung um das Level zu bestehen (wie bei Overcooked)_
+* Es gibt 2 Spielmodi
+* Unendlichkeitsmodus
+  * das Spiel geht bis der Gesamttimer abläuft
+  * bei erfolgreicher Bestellung erhöht sich der Gesamttimer
+  * mit fortlaufen des Levels wird das Spiel immer schwieriger
+* Level basiert
+  * es gibt Vordefinierte einzelne Level
+  * mit jedem Level wird es schwieriger
+  * jedes Level hat einzelne Bewertung
+  * man benötigt eine bestimmte Mindestbewertung um das Level zu bestehen (wie bei Overcooked)
 
 
 # UI Darstellung
