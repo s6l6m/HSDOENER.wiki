@@ -1,5 +1,5 @@
-# Welcome to the HSDOENER wiki!
-## Grundlegender Spielablauf
+# Spielablauf
+##Grundlegendes
 * Es läuft ein Timer beim Start der Runde ab (X Sekunden)
 * Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und plus X Sekunden
 * Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
@@ -7,12 +7,12 @@
 * Bestellungen werden mit einem Randomizer erstellt mit sinnvollen Limits (z.B. Döner mit max. 3 Tomaten)
 * Die Endbewertung der Runde wird aus der Anzahl an Coins und dem Durchschnitt der einzelnen Bewertungen berechnet
 
-
+##KOOP
 * Es können 2 Spieler im lokalen Koop spielen
 * Es gibt keinen Splitscreen, die Spieler teilen sich die gleiche Ansicht
 
 
-## UI Darstellung
+# UI Darstellung
 * Timer
 * Coins
 * Bestellungen
