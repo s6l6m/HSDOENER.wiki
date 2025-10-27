@@ -1,11 +1,11 @@
 Welcome to the HSDOENER wiki!
 # Grundlegende Logik
-* Timer ,Coins und Sterne(Bewertung)
-* Es läuft ein Timer beim Start des Spiels ab (siehe. Overcooked)
-* Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und X Sekunden (Variabel je nach Bestellung und Zuverlässigkeit)
-* Bestellungen werden mit einem Randomizer erstellt mit Limits (z.B. Döner mit max. 3 Tomaten)
-* Coins per Schritt belohnen
-* Bewertung wird schlechter, wenn man länger braucht 
+* Es läuft ein Timer beim Start der Runde ab (X Sekunden)
+* Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und plus X Sekunden
+* Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
+* Die Kundenbewertung geht von 0 (Wartezeit abgelaufen) bis X Sterne (Kunde in X Sekunden bedient)
+* Bestellungen werden mit einem Randomizer erstellt mit sinnvollen Limits (z.B. Döner mit max. 3 Tomaten)
+* die Endbewertung der Runde wird aus der Anzahl an Coins und dem Durchschnitt der einzelnen Bewertungen berechnet
 
 # UI Darstellung
 * Timer
