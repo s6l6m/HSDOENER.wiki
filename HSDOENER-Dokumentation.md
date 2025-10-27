@@ -1,5 +1,5 @@
 # Spielablauf
-## Grundlegendes
+## Grundlegender Ablauf
 * Es läuft ein Timer beim Start der Runde ab (X Sekunden)
 * Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und plus X Sekunden
 * Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
@@ -13,6 +13,10 @@
 
 
 # UI Darstellung
+## Hauptmenü
+* todo
+
+## Spiele Ansicht
 * Timer
 * Coins
 * Bestellungen
