@@ -31,7 +31,7 @@
 
 # UI Darstellung
 ## Hauptmenü
-* todo
+* _todo_
 
 ## Spiele Ansicht
 * Timer
