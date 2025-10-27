@@ -32,7 +32,6 @@
 ### Rezepte
 * Werden randomisiert erstellt
 * Komplexität richtet sich nach Level (LVL-basierter Spielmodus) bzw. Spoielzeit (unendlichkeitsmodus)
-* Rezepte
 * Döner mit alles enthält: Brot, Fleisch, Tomate, Salat, Zwiebeln, Gurke, Soße
 * es gibt folgende Einschränkungen bei der Anzahl
   * Brot (1)
@@ -40,9 +39,11 @@
   * Tomate, Gurke  (0-3)
   * Salat, Soße, Zwiebeln (0-1)
 
+
 ### Zubereitung
-* Fleisch kommt von einem Spiess
+* Fleisch kommt von einem Spieß
   * Spieß ist immer an, d.h. das Fleisch kann anbrennen wenn nicht mit dem Spieß interagiert wird
+  * Fleisch benötigt X Sekunden um durch zu sein und brennt ab X Sekunden an
   * geschnittenes Fleisch kann zwischengelagert werden
 * Gurke, Zwiebel und Salat werden an der jeweiligen Kochstation gelagert, müssen aber bevor sie auf den Döner gepackt werden können, an der Schneidestation geschnitten werden
 * Brot muss immer als erstes auf den Teller gepackt werden
