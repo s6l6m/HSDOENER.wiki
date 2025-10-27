@@ -1,7 +1,7 @@
 # Spielablauf
 ## Grundlegender Ablauf
 * Es läuft ein Timer beim Start der Runde ab (X Sekunden)
-* Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und plus X Sekunden
+* Bei erfolgreichem Servieren einer Bestellung bekommt man X Coins und etvl. plus X Sekunden
 * Die Kunden geben eine Bewertung ab, nachdem sie ihre Bestellung erhalten haben, bzw. ihre max. Wartezeit abgelaufen ist
   * Die Kundenbewertung geht von 0 (Wartezeit abgelaufen) bis X Sterne (Kunde in X Sekunden bedient)
 * Bestellungen werden mit einem Randomizer erstellt mit sinnvollen Limits (z.B. Döner mit max. 3 Tomaten)
@@ -15,6 +15,18 @@
   * mehr Bestellungen
   * komplexere Bestellungen
   * andere Berechnung der Gesamtbewertung
+
+## Level
+* Es gibt 2 Spielmodi
+* Unendlichkeitsmodus
+  * das Spiel geht bis der Gesamttimer abläuft
+  * bei erfolgreicher Bestellung erhöht sich der Gesamttimer
+  * mit fortlaufen des Levels wird das Spiel immer schwieriger
+* Level basiert
+  * es gibt Vordefinierte einzelne Level
+  * mit jedem Level wird es schwieriger
+  * jedes Level hat einzelne Bewertung
+  * man benötigt eine bestimmte Mindestbewertung um das Level zu bestehen (wie bei Overcooked)
 
 
 # UI Darstellung
