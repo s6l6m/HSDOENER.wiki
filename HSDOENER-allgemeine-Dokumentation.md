@@ -29,6 +29,7 @@
   * man benötigt eine bestimmte Mindestbewertung um das Level zu bestehen (wie bei Overcooked)
 
 ## Bestellungen
+### Rezepte
 * Werden randomisiert erstellt
 * Komplexität richtet sich nach Level (LVL-basierter Spielmodus) bzw. Spoielzeit (unendlichkeitsmodus)
 * Rezepte
@@ -39,9 +40,14 @@
   * Tomate, Gurke  (0-3)
   * Salat, Soße, Zwiebeln (0-1)
 
-## Zubereitung
-* Fleisch muss vom Spiess geschnitten werden
-* Fleisch kann gelagert werden
+### Zubereitung
+* Fleisch kommt von einem Spiess
+  * Spieß ist immer an, d.h. das Fleisch kann anbrennen wenn nicht mit dem Spieß interagiert wird
+  * geschnittenes Fleisch kann zwischengelagert werden
+* Gurke, Zwiebel und Salat werden an der jeweiligen Kochstation gelagert, müssen aber bevor sie auf den Döner gepackt werden können, an der Schneidestation geschnitten werden
+* Brot muss immer als erstes auf den Teller gepackt werden
+* Soße muss immer als letztes auf den Döner gemacht werden
+* Man kann auf einen Döner Zutaten drauf machen, aber nicht wieder entfernen, d.h. man muss einen Döner wegschmeißen oder zwischenlagern, wenn man ihn falsch zubereitet hat
 
 # UI Darstellung
 ## Hauptmenü
