@@ -60,3 +60,11 @@
 * Bestellungen
   * Liste von Icons der Zutaten + Anzahl der jeweiligen Zutat
   * Anzeige der Laune des Kunden, kein Timer sondern über Farbe (dunkel grün = sehr zufrienden, dunkel rot = sehr unzufrieden)
+
+
+## Logik der Bestellungen
+* Teller enthält leeres Order Objekt
+* Wenn Ingredients auf den Teller gelegt werden, werden sie im Order Objekt in Fulfilled gepackt
+* Kunden ennthalten beim Spawnen ein Order Objekt, welches die gewollten Ingredients in Required Ingredients enthält
+* Der Koch kann den Teller auf dem Tresen in eine der 5 Zonen Packen, die jeweils einem Kunden zugeordnet sind.
+* Wenn dort ein Kunde steht und ein voller Teller hingelegt weird, werden die Ingredients vom Teller mit denen vom Kunden verglichen
