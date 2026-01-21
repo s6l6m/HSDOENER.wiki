@@ -31,7 +31,23 @@ Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kom
 
    
 # Stationen (Stations)
-# Items und Zutaten (Ingredients/Items)
+# Items und Zutaten (Ingredients/Items) [Leon, Leonard]
+## Frische der Zutaten
+**1. Ursprung und Speicherung der Frische**  
+Jede Zutat im Spiel ist ein IngredientEntity ([ingredient_entity.gd](vscode-file://vscode-app/c:/Users/leona/AppData/Local/Programs/Microsoft%20VS%20Code/resources/app/out/vs/code/electron-browser/workbench/workbench.html)).
+Beim Erzeugen einer Zutat wird der Zeitpunkt (creation_time) gespeichert. Für Gemüse gibt es zusätzlich das Feld freshness_duration, das angibt, wie lange die Zutat frisch bleibt.
+Die Methode get_freshness() berechnet die Frische einer Zutat dynamisch:    
+* Für Brot und Fleisch wird immer 1.0 (voll frisch) zurückgegeben.  
+* Für Gemüse wird ein Wert zwischen 0 (Freshness_duration abgelaufen) und 1 (voll frisch) berechnet.  
+**2. Übertragung der Frische in den Döner**  
+Wenn eine Zutat zu einem Döner (DonerEntity) hinzugefügt wird, wird ein Dictionary mit ingredient, creation_time und is_vegetable in das Array ingredient_freshness_data geschrieben.
+So speichert der Döner für jede enthaltene Zutat die relevanten Frische-Daten.  
+3. Übergabe an die Bestellung  
+Beim Servieren (serving_slot.gd) werden die Arrays ingredients und ingredient_freshness_data des Döner-Objekts in die Felder fulfilled_ingredients und fulfilled_freshness_data der Order (order.gd) kopiert.  
+4. Bewertung der Frische  
+Die Methode evaluate_freshness() in order.gd prüft für jede gelieferte Zutat:  
+Ist sie Gemüse? Dann wird die Frische aus der gespeicherten creation_time und der aktuellen Zeit berechnet (mit einer festen Dauer von 60 s für die Bewertung).  
+Die Frische aller Gemüse-Zutaten wird gemittelt. Gibt es kein Gemüse, gilt die Frische als 1.0.
 # Spieler (Player)
 # Level-Management
 # Game Loop
