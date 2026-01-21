@@ -32,7 +32,7 @@ Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kom
    
 # Stationen (Stations)
 # Items und Zutaten (Ingredients/Items) [Leon, Leonard]
-## Frische der Zutaten
+## Frische der Zutaten [Leonard]
 **1. Ursprung und Speicherung der Frische**  
 Jede Zutat im Spiel ist ein IngredientEntity ([ingredient_entity.gd](vscode-file://vscode-app/c:/Users/leona/AppData/Local/Programs/Microsoft%20VS%20Code/resources/app/out/vs/code/electron-browser/workbench/workbench.html)).
 Beim Erzeugen einer Zutat wird der Zeitpunkt (creation_time) gespeichert. Für Gemüse gibt es zusätzlich das Feld freshness_duration, das angibt, wie lange die Zutat frisch bleibt.
