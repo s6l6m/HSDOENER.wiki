@@ -13,13 +13,155 @@ Das Kundensystem könnte erweitert werden, indem weitere Sprite Sheets hinzugef�
 # Bestellungen & Bewertung [Leonard]
 Das Bestellungs-System regelt, welche Zutaten ein Kunde verlangt, wie diese gesammelt und übergeben werden, und wie die Bewertung und Belohnung abläuft.  
 
-**1. Order-Objekt: Struktur und Erstellung**  
-Jede Bestellung wird durch ein eigenes Order-Objekt repräsentiert, das in order.gd definiert ist (class_name Order). Die wichtigsten Felder sind:
-•	required_ingredients: Ein Array von Ingredient-Objekten, das die vom Kunden gewünschten Zutaten enthält.
-•	fulfilled_ingredients: Ein Array, das im Spielverlauf mit den tatsächlich gelieferten Zutaten gefüllt wird.
-•	fulfilled_freshness_data: Ein Array von Dictionaries, das Frische-Informationen zu den gelieferten Zutaten speichert.
-•	creation_time, price, time_limit: Metadaten zur Bestellung.
-Das Order-Objekt wird beim Erzeugen eines neuen Kunden in Customer_manager.gd erstellt und dem Kunden zugewiesen. Die Initialisierung erfolgt meist über eine Hilfsmethode des OrderManagers (order_manager.gd), die die Zutaten, den Preis und das Zeitlimit festlegt.  
+## 1. Order-Objekt: Struktur und Erstellung
+### Datenstruktur
+Jede Bestellung wird durch ein Order-Objekt repräsentiert, das in order.gd definiert ist:
+
+```gdscript
+
+class_name Order
+
+extends Resource
+
+  
+
+@export var required_ingredients: Array[Ingredient] = []
+
+var fulfilled_ingredients: Array[Ingredient] = []
+
+## Gespeicherte Frische-Daten der erfüllten Zutaten (Dictionary-Array)
+
+var fulfilled_freshness_data: Array[Dictionary] = []
+
+@export var creation_time: int = 0
+
+@export var price: int = 0
+
+@export var time_limit: int = 0
+
+  
+
+var customer: Customer
+
+var time_remaining: float = 0.0
+
+```
+
+  
+
+**Feld-Bedeutung**:
+
+-  **required_ingredients**: Array von `Ingredient`-Objekten, das die vom Kunden gewünschten Zutaten definiert
+
+-  **fulfilled_ingredients**: Wird beim Servieren mit den tatsächlich gelieferten Zutaten gefüllt
+
+-  **fulfilled_freshness_data**: Speichert Frische-Informationen zu jeder gelieferten Zutat
+
+-  **creation_time**: Spielzeit (in Sekunden) als Referenzpunkt für Zeitevaluierung
+
+-  **price**: Basis-Münzwert, wird mit Score multipliziert
+
+-  **time_limit**: Gesamtzeit in Sekunden, die zum Erfüllen verfügbar ist
+
+  
+
+### Order-Erstellung
+
+Orders werden in order_manager.gd erstellt:
+
+```gdscript
+
+func create_doner_order(customer: Customer, difficulty: Level.Difficulty) -> Order:
+	var ingredients : Array[Ingredient]
+	var price: int
+	var time_limit: int
+
+	price = 0
+	time_limit = 0
+	match difficulty:
+		Level.Difficulty.EASY:
+			ingredients = doener_generator.generate_small_doner()
+			for i in ingredients:
+				price += 1
+				time_limit += 12
+		Level.Difficulty.MEDIUM:
+			ingredients = doener_generator.generate_mid_doner()
+			for i in ingredients:
+				price += 1
+				time_limit += 10
+		Level.Difficulty.HARD:
+			ingredients = doener_generator.generate_big_doner()
+			for i in ingredients:
+				price += 1
+				time_limit += 8
+	
+	var order := Order.new(
+		ingredients,
+		price,
+		time_manager.play_time,
+		time_limit,
+	)
+	
+	order.customer = customer
+	orders.append(order)
+	
+	order_added.emit(order, complete_order)
+	return order
+```
+
+  
+
+**Zeitberechnung**:
+
+- Jede Zutat kostet Basiszeit (12s EASY, 10s MEDIUM, 8s HARD)
+
+- Ein Döner mit 5 Zutaten hat auf EASY: 5 × 12 = 60 Sekunden Zeit
+
+  
+
+### Zutaten-Generator
+
+  
+
+Zutaten werden dynamisch durch doener-generator.gd generiert. Es Gibt 3 Funktionen, jeweils für die 3 Schwierigkeiten. 
+
+```gdscript
+func generate_small_doner() -> Array[Ingredient]:
+	var ingredients: Array[Ingredient] = []
+
+	# --- Brot (genau 1) ---
+	ingredients.append(brot)
+
+	# --- Fleisch (1) ---
+	ingredients.append(fleisch)
+
+	# --- Tomate (0–1) ---
+	var tomate_count := randi_range(0, 1)
+	for i in tomate_count:
+		ingredients.append(tomate)
+
+	# --- Gurke (0–1) ---
+	var gurke_count := randi_range(0, 1)
+	for i in gurke_count:
+		ingredients.append(gurke)
+
+	# --- Salat (0–1) ---
+	var salat_count := randi_range(0, 1)
+	for i in salat_count:
+		ingredients.append(salat)
+
+	# --- Soße (0–1) ---
+	var sosse_count := randi_range(0, 1)
+	for i in sosse_count:
+		ingredients.append(sosse)
+
+	# --- Zwiebeln (0–1) ---
+	var zwiebel_count := randi_range(0, 1)
+	for i in zwiebel_count:
+		ingredients.append(zwiebel)
+
+	print("[DoenerGenerator] Order created:", ingredients.map(func(i): return i.name))
+	return ingredients
 
 **2. Zutaten sammeln und kombinieren**  
 Der Spieler sammelt Zutaten als einzelne Items, die als eigene Objekte (z. B. IngredientEntity in ingredient_entity.gd) im Spiel existieren. Diese Items werden zunächst im Spielerobjekt gehalten (siehe player.gd, Feld held_item_entity).
