@@ -362,7 +362,7 @@ func set_state(new_state: State) -> void:
 [DISABLED] - Pausiert alle Eingaben
 ```
 
-## Zwei-Spieler Input-Mapping
+## Zwei-Spieler Input-Mapping [Salam]
 
 Das System unterstützt zwei Spieler mit unterschiedlichen Eingabegeräten:
 
@@ -396,7 +396,7 @@ const INPUT_MAP := {
 }
 ```
 
-### Dynamisches Controller/Keyboard Icon-Switching
+### Dynamisches Controller/Keyboard Icon-Switching [Salam]
 
 Das System erkennt automatisch, ob der Spieler Tastatur oder Controller verwendet und passt die angezeigten Icons entsprechend an:
 
@@ -439,7 +439,7 @@ func _stop_bobbing() -> void:
         .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 ```
 
-### Automatisches Zutaten-Kombinieren
+### Automatisches Zutaten-Kombinieren [Leonard]
 
 Wenn der Spieler bereits einen Döner hält und eine Zutat aufnimmt, wird diese automatisch zum Döner hinzugefügt:
 
@@ -512,7 +512,7 @@ func _update_animation(direction: Vector2) -> void:
         sprite.play(anim)
 ```
 
-## Cutting Animation
+## Cutting Animation [Salah]
 
 Während des Schneidens wird eine rhythmische Animation abgespielt:
 
@@ -543,7 +543,7 @@ func _start_cutting_animation() -> void:
         .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 ```
 
-## Sprites
+## Sprites [Salah]
 
 Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung. Die Sprite-Frames werden über das Character Selection System geladen.
 
@@ -649,7 +649,7 @@ static func get_sprite_frames_for_player(game_state: GameState, player_number: P
     return character.sprite_frames if character else null
 ```
 
-## Verfügbare Charaktere
+## Verfügbare Charaktere 
 
 Es stehen 6 verschiedene Koch-Charaktere zur Auswahl:
 - Chef One
