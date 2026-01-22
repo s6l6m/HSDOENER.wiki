@@ -307,6 +307,577 @@ Modulares Layer-System: Um die verschiedenen Stationen (z. B. Schneidestation, T
 <img width="128" height="128" alt="workstation_up" src="https://github.com/user-attachments/assets/5695656e-d951-4c14-85ba-ecaf7f108bb4"/>  
 Dieser Workflow bietet gegenüber traditionellen Methoden erhebliche strategische Vorteile. Zunächst ist dieser Prozess signifikant schneller als das manuelle Pixeln jedes einzelnen Assets von Grund auf, was die Entwicklungszeit drastisch verkürzt. Zudem senkt er die Einstiegshürde für das Projektteam: Er ermöglicht es, hochwertige visuelle Ergebnisse zu erzielen, ohne dass tiefgreifende künstlerische Begabung oder langjährige Erfahrung in der Pixel-Art erforderlich sind. Ein weiterer entscheidender Faktor ist die Rechtssicherheit. Da sämtliche Assets auf Basis eigener KI-Generierungen und anschließender manueller Modifikationen erstellt wurden, entfällt die Gefahr von Urheberrechtsverletzungen, da keine fremden Assets aus dem Internet bezogen werden müssen.
 
+# Spieler (Player) [Salah]
+
+Das Spieler-System ist das zentrale Gameplay-Element und ermöglicht die Steuerung des Kochs durch einen oder zwei Spieler gleichzeitig.
+
+## Architektur
+
+Die `Player`-Klasse erweitert `CharacterBody2D` und implementiert ein vollständiges Bewegungs-, Interaktions- und Item-Handling-System.
+
+```
+Player (CharacterBody2D)
+├── State Machine (FREE, CARRYING, INTERACTING, CUTTING, DISABLED)
+├── Input System (Zwei-Spieler-Unterstützung)
+├── Item Management (Zelda-Style Overhead)
+├── Animation System (8-Richtungen)
+└── Station Interaction System
+```
+
+## State Machine
+
+Der Spieler durchläuft verschiedene Zustände:
+- **FREE**: Normale Bewegung möglich
+- **CARRYING**: Spieler trägt ein Item
+- **INTERACTING**: Spieler interagiert mit einer Station
+- **CUTTING**: Spieler schneidet gerade (z.B. am Dönerspieß)
+- **DISABLED**: Eingaben deaktiviert (z.B. während Pausen)
+
+```gdscript
+enum State { FREE, CARRYING, INTERACTING, CUTTING, DISABLED }
+
+func set_state(new_state: State) -> void:
+    if current_state == new_state:
+        return
+    var old := current_state
+    current_state = new_state
+
+    # Cutting Animation starten/stoppen
+    if new_state == State.CUTTING:
+        _start_cutting_animation()
+    elif old == State.CUTTING:
+        _stop_cutting_animation()
+
+    state_changed.emit(old, new_state)
+```
+
+**Zustandsdiagramm:**
+```
+[FREE] ──pickup──> [CARRYING]
+   │                    │
+   │<───drop────────────┘
+   │
+   └──interact_b──> [CUTTING] ──finish/release──> [FREE]
+
+[DISABLED] - Pausiert alle Eingaben
+```
+
+## Zwei-Spieler Input-Mapping
+
+Das System unterstützt zwei Spieler mit unterschiedlichen Eingabegeräten:
+
+| Spieler | Bewegung | Interaktion A | Interaktion B |
+|---------|----------|---------------|---------------|
+| 1 | WASD | E | C |
+| 2 | Pfeiltasten | Enter | Backspace |
+
+```gdscript
+const INPUT_MAP := {
+    PlayerNumber.ONE: {
+        InputAction.MOVE: {
+            "right": "move_right_p1",
+            "left":  "move_left_p1",
+            "down":  "move_down_p1",
+            "up":    "move_up_p1",
+        },
+        InputAction.INTERACT_A: "interact_a_p1",
+        InputAction.INTERACT_B: "interact_b_p1",
+    },
+    PlayerNumber.TWO: {
+        InputAction.MOVE: {
+            "right": "move_right_p2",
+            "left":  "move_left_p2",
+            "down":  "move_down_p2",
+            "up":    "move_up_p2",
+        },
+        InputAction.INTERACT_A: "interact_a_p2",
+        InputAction.INTERACT_B: "interact_b_p2",
+    }
+}
+```
+
+### Dynamisches Controller/Keyboard Icon-Switching
+
+Das System erkennt automatisch, ob der Spieler Tastatur oder Controller verwendet und passt die angezeigten Icons entsprechend an:
+
+```gdscript
+func _input(event: InputEvent) -> void:
+    var game_state := GameState.get_or_create_state()
+    var device_name = InputEventHelper.get_device_name(event)
+    if device_name != game_state.last_device_used[player_number] and _input_is_from_player(event) == player_number:
+        game_state.last_device_used[player_number] = device_name
+        GlobalState.save()
+        _update_interaction_buttons()
+```
+
+## Zelda-Style Item Holding
+
+Items werden über dem Kopf des Spielers angezeigt mit einer sanften Bobbing-Animation während der Bewegung. Ein weißer, abgerundeter Hintergrund-Bubble umrahmt das gehaltene Item.
+
+```gdscript
+func _start_bobbing() -> void:
+    is_bobbing = true
+    _kill_tween(bobbing_tween)
+    bobbing_tween = create_tween().set_loops()
+
+    const BOB_AMPLITUDE := 2.0
+    const BOB_DURATION := 0.25
+    var up_pos := base_held_item_offset + Vector2(0, -BOB_AMPLITUDE)
+    var down_pos := base_held_item_offset + Vector2(0, BOB_AMPLITUDE)
+
+    bobbing_tween.tween_property(held_item_anchor, "position", up_pos, BOB_DURATION / 2) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    bobbing_tween.tween_property(held_item_anchor, "position", down_pos, BOB_DURATION / 2) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _stop_bobbing() -> void:
+    is_bobbing = false
+    _kill_tween(bobbing_tween)
+
+    var return_tween := create_tween()
+    return_tween.tween_property(held_item_anchor, "position", base_held_item_offset, 0.15) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+```
+
+### Automatisches Zutaten-Kombinieren
+
+Wenn der Spieler bereits einen Döner hält und eine Zutat aufnimmt, wird diese automatisch zum Döner hinzugefügt:
+
+```gdscript
+func pick_up_item(item: ItemEntity) -> bool:
+    # Special case: Döner + Ingredient = automatisches Hinzufügen
+    if held_item_entity is DonerEntity and item is IngredientEntity:
+        var doner := held_item_entity as DonerEntity
+        var ingredient_entity := item as IngredientEntity
+        if doner.add_ingredient(ingredient_entity):
+            return true
+        return false
+
+    # Symmetrisch: Ingredient + Döner
+    if held_item_entity is IngredientEntity and item is DonerEntity:
+        var ingredient_entity := held_item_entity as IngredientEntity
+        var doner := item as DonerEntity
+        if doner.add_ingredient(ingredient_entity):
+            held_item_entity = doner
+            doner.attach_to(held_item_anchor)
+            doner.visible = true
+            item_background.visible = true
+            return true
+        return false
+    # ... normale Aufnahme-Logik
+}
+```
+
+## 8-Richtungen Animation
+
+Die Bewegungsanimation unterstützt 8 Richtungen für flüssigere Darstellung:
+
+```gdscript
+func _get_run_animation(dir: Vector2) -> String:
+    var degrees = rad_to_deg(dir.normalized().angle())
+
+    if degrees >= -22.5 and degrees < 22.5:
+        return "run_right"
+    elif degrees >= 22.5 and degrees < 67.5:
+        return "run_down_right"
+    elif degrees >= 67.5 and degrees < 112.5:
+        return "run_down"
+    elif degrees >= 112.5 and degrees < 157.5:
+        return "run_down_left"
+    elif degrees >= 157.5 or degrees < -157.5:
+        return "run_left"
+    elif degrees >= -157.5 and degrees < -112.5:
+        return "run_up_left"
+    elif degrees >= -112.5 and degrees < -67.5:
+        return "run_up"
+    elif degrees >= -67.5 and degrees < -22.5:
+        return "run_up_right"
+    return "run_up_right"
+```
+
+### Richtungsabhängige Idle-Animation
+
+Beim Stehenbleiben wird je nach letzter Blickrichtung die passende Idle-Animation gewählt:
+
+```gdscript
+func _update_animation(direction: Vector2) -> void:
+    var anim: String
+    if direction == Vector2.ZERO:
+        # Idle: wähle basierend auf letzter Bewegungsrichtung
+        anim = "idleBackView" if facing_dir.y < 0 else "idle"
+    else:
+        anim = _get_run_animation(direction)
+
+    if sprite.animation != anim:
+        sprite.play(anim)
+```
+
+## Cutting Animation
+
+Während des Schneidens wird eine rhythmische Animation abgespielt:
+
+```gdscript
+func _start_cutting_animation() -> void:
+    _kill_tween(cutting_tween)
+    cutting_tween = create_tween().set_loops()
+    var base_pos := sprite.position
+
+    # Wind-up (hoch)
+    cutting_tween.tween_property(sprite, "position:y", base_pos.y - 1.5, 0.12) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+    # Chop down
+    cutting_tween.tween_property(sprite, "position:y", base_pos.y + 2.0, 0.08) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+    # Horizontal shake
+    cutting_tween.tween_property(sprite, "position:x", base_pos.x + 0.8, 0.03) \
+        .set_trans(Tween.TRANS_SINE)
+    cutting_tween.tween_property(sprite, "position:x", base_pos.x - 0.8, 0.03) \
+        .set_trans(Tween.TRANS_SINE)
+    cutting_tween.tween_property(sprite, "position:x", base_pos.x, 0.03) \
+        .set_trans(Tween.TRANS_SINE)
+
+    # Return to base
+    cutting_tween.tween_property(sprite, "position:y", base_pos.y, 0.14) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+```
+
+## Sprites
+
+Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung. Die Sprite-Frames werden über das Character Selection System geladen.
+
+---
+
+# Character Selection System [Salah]
+
+Das Charakterauswahlsystem ermöglicht es beiden Spielern, vor Spielbeginn ihren Koch-Charakter auszuwählen. Das System ist inspiriert vom Mortal Kombat Auswahlbildschirm mit simultaner Spielerauswahl.
+
+## Architektur
+
+Das System besteht aus drei Hauptkomponenten:
+
+```
+CharacterSelectionManager (Autoload)
+├── CharacterDatabase (Resource)
+│   └── CharacterData[] (Resources)
+└── GameState.character_selections (Persistenz)
+```
+
+### 1. CharacterData (Resource)
+
+Speichert die Daten eines einzelnen Charakters:
+
+```gdscript
+class_name CharacterData
+extends Resource
+
+## Eindeutige ID für Matching
+@export var character_id: StringName = ""
+
+## Anzeigename im UI
+@export var display_name: String = ""
+
+## Portrait für Selection-Screen (128x128px empfohlen)
+@export var portrait: Texture2D
+
+## Sprite-Frames für Gameplay
+@export var sprite_frames: SpriteFrames
+
+## Optional: Beschreibung
+@export_multiline var description: String = ""
+```
+
+### 2. CharacterDatabase (Resource)
+
+Verwaltet alle verfügbaren Charaktere:
+
+```gdscript
+class_name CharacterDatabase
+extends Resource
+
+## Alle verfügbaren Charaktere
+@export var characters: Array[CharacterData] = []
+
+## Charakter per ID finden
+func get_character(character_id: StringName) -> CharacterData:
+    for character in characters:
+        if character.character_id == character_id:
+            return character
+    return null
+
+## Alle Charaktere zurückgeben (für zukünftige Unlock-Logik)
+func get_all_characters() -> Array[CharacterData]:
+    return characters
+```
+
+### 3. CharacterSelectionManager
+
+Verwaltet die aktuelle Auswahl während der Session:
+
+```gdscript
+extends Node
+class_name CharacterSelectionManager
+
+signal selection_changed(player_number: int, character_id: StringName)
+
+@export var character_database: CharacterDatabase
+
+func _ready() -> void:
+    assert(character_database)
+    var game_state := GameState.get_or_create_state()
+    if character_database:
+        game_state.character_database = character_database
+        GlobalState.save()
+
+func select_character(player_number: Player.PlayerNumber, character_id: StringName) -> void:
+    if character_database.get_character(character_id):
+        var game_state := GameState.get_or_create_state()
+        game_state.character_selections[player_number] = character_id
+        selection_changed.emit(player_number, character_id)
+    else:
+        push_warning("Character ID not found: %s" % character_id)
+
+func get_character_for_player(game_state: GameState, player_number: Player.PlayerNumber) -> CharacterData:
+    var character_id = game_state.character_selections.get(player_number, game_state.character_database.characters[0].character_id)
+    var character := game_state.character_database.get_character(character_id)
+    return character
+
+static func get_sprite_frames_for_player(game_state: GameState, player_number: Player.PlayerNumber) -> SpriteFrames:
+    var character_id = game_state.character_selections.get(player_number)
+    var character = game_state.character_database.get_character(character_id)
+    return character.sprite_frames if character else null
+```
+
+## Verfügbare Charaktere
+
+Es stehen 6 verschiedene Koch-Charaktere zur Auswahl:
+- Chef One
+- Chef Two
+- Chef Three
+- Chef Four
+- Chef Five
+- Chef Six
+
+Jeder Charakter hat eigene Sprite-Frames für alle Animationen (idle, idleBackView, run_up, run_down, run_left, run_right, run_up_left, run_up_right, run_down_left, run_down_right).
+
+## Bedienung
+
+| Spieler | Navigation | Auswahl bestätigen |
+|---------|------------|-------------------|
+| 1 | WASD | E |
+| 2 | Pfeiltasten | Enter |
+
+Beide Spieler können gleichzeitig ihren Charakter auswählen. Mit der Leertaste wird das Spiel gestartet, sobald beide Spieler gewählt haben.
+
+---
+
+# Visual Effects - Stationen [Salah]
+
+Die Stationen wurden mit visuellen Effekten erweitert, um das Gameplay-Feedback zu verbessern und das Spielerlebnis immersiver zu gestalten.
+
+## Dönerspieß (DonerStation)
+
+### Rotations-Animation
+
+Der Dönerspieß rotiert kontinuierlich mit zwei Zuständen:
+- `rotate_normal`: Normales, gares Fleisch
+- `rotate_burnt`: Verbranntes Fleisch (nach Ablauf des Burn-Timers)
+
+### Cook Pulse Animation
+
+Während des Garens pulsiert die Farbe des Spießes zwischen warmen Tönen:
+
+```gdscript
+func _start_cook_pulse() -> void:
+    if not doner_sprite or (cook_tween and cook_tween.is_running()):
+        return
+
+    cook_tween = create_tween().set_loops()
+    cook_tween.tween_property(doner_sprite, "modulate", Color(1.0, 0.85, 0.65), 0.5) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    cook_tween.tween_property(doner_sprite, "modulate", Color(1.0, 0.92, 0.8), 0.5) \
+        .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _stop_cook_pulse() -> void:
+    if cook_tween and cook_tween.is_valid():
+        cook_tween.kill()
+        cook_tween = null
+```
+
+### Cutting Shake Animation
+
+Während des Fleisch-Schneidens wackelt der Spieß:
+
+```gdscript
+func _start_cutting_shake() -> void:
+    if not doner_sprite or (shake_tween and shake_tween.is_running()):
+        return
+
+    shake_tween = create_tween().set_loops()
+    shake_tween.tween_property(doner_sprite, "position:x", _base_sprite_position.x + 2, 0.04)
+    shake_tween.tween_property(doner_sprite, "position:x", _base_sprite_position.x - 2, 0.04)
+
+func _stop_cutting_shake() -> void:
+    if shake_tween and shake_tween.is_valid():
+        shake_tween.kill()
+        shake_tween = null
+
+    if doner_sprite and is_instance_valid(doner_sprite):
+        var return_tween := create_tween()
+        return_tween.tween_property(doner_sprite, "position", _base_sprite_position, 0.1) \
+            .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+```
+
+### Partikel-Systeme
+
+- **SteamParticles**: Dampf über dem Spieß
+  - Normale Farbe: `Color(1, 1, 1, 0.35)` (weißer Dampf)
+  - Bei Verbrennung: `Color(0.25, 0.22, 0.22, 0.5)` (dunkler Rauch)
+- **FireParticles**: Feuer unter dem Spieß
+
+```gdscript
+func _set_steam(emitting: bool, color: Color) -> void:
+    if steam_particles:
+        steam_particles.emitting = emitting
+        steam_particles.color = color
+```
+
+### Richtungsunterstützung
+
+Der Spieß kann in 4 Richtungen platziert werden (UP, RIGHT, DOWN, LEFT). Alle visuellen Elemente (Sprite, Steam, Fire) werden entsprechend rotiert und positioniert:
+
+```gdscript
+func _update_doner_direction() -> void:
+    match direction:
+        Direction.UP:
+            base_pos = Vector2(0, -59)
+            doner_sprite.rotation_degrees = 0
+            steam_pos = Vector2(0, -90)
+            fire_pos = Vector2(0, -20)
+            steam_particles.direction = Vector2(0, -1)
+        Direction.RIGHT:
+            base_pos = Vector2(-32, -55)
+            doner_sprite.rotation_degrees = -90
+            steam_pos = Vector2(-60, -55)
+            fire_pos = Vector2(-25, -40)
+            steam_particles.direction = Vector2(-1, 0)
+        # ... DOWN und LEFT analog
+```
+
+### Visueller Zustand bei Verbrennung
+
+```gdscript
+func _update_visual_state() -> void:
+    _stop_cook_pulse()
+
+    if burn_level == 0:
+        _start_cook_pulse()
+        doner_sprite.play("rotate_normal")
+        _set_steam(true, Color(1, 1, 1, 0.35))
+    else:
+        doner_sprite.modulate = Color(0.45, 0.35, 0.35)
+        doner_sprite.play("rotate_burnt")
+        _set_steam(true, Color(0.25, 0.22, 0.22, 0.5))
+```
+
+## Schneidestation (CuttingStation)
+
+### Ingredient Shake
+
+Während des Schneidens wackelt die Zutat horizontal:
+
+```gdscript
+const SHAKE_AMPLITUDE := 2.0
+const SHAKE_DURATION := 0.04
+
+func _start_ingredient_shake() -> void:
+    if not stored_ingredient or not food:
+        return
+
+    _kill_tween(_ingredient_shake_tween)
+    _ingredient_shake_tween = create_tween().set_loops()
+
+    var base_x := food.position.x
+    _ingredient_shake_tween.tween_property(food, "position:x", base_x + SHAKE_AMPLITUDE, SHAKE_DURATION)
+    _ingredient_shake_tween.tween_property(food, "position:x", base_x - SHAKE_AMPLITUDE, SHAKE_DURATION)
+
+func _stop_ingredient_shake() -> void:
+    _kill_tween(_ingredient_shake_tween)
+    _ingredient_shake_tween = null
+    if food:
+        food.position.x = 0
+```
+
+### Steam Particles
+
+Dampf steigt während des Schneidens auf:
+
+```gdscript
+func _set_steam(emitting: bool) -> void:
+    if steam_particles:
+        steam_particles.emitting = emitting
+
+func _set_effects(active: bool) -> void:
+    _set_steam(active)
+    if active:
+        _start_ingredient_shake()
+    else:
+        _stop_ingredient_shake()
+```
+
+### Progress Bar
+
+Eine Fortschrittsanzeige zeigt den Schneidfortschritt an und verschwindet automatisch bei 0%:
+
+```gdscript
+func _update_cutting(delta: float) -> void:
+    progress_bar.visible = cutting_progress > 0.0
+
+    if not cutting:
+        if cutting_progress > 0.0:
+            cutting_progress -= delta / 2  # Langsames Zurücksetzen
+            progress_bar.value = (cutting_progress / CUTTING_DURATION) * 100
+    else:
+        if cutting_progress < CUTTING_DURATION:
+            cutting_progress += delta
+            progress_bar.value = (cutting_progress / CUTTING_DURATION) * 100
+        else:
+            _finish_cut()
+```
+
+---
+
+# Frühe Order/NPC Implementierung [Salah]
+
+Im November 2025 wurde die erste Version des Bestellungssystems implementiert, die später von Leonard erweitert wurde. Diese frühe Arbeit legte den Grundstein für das ausgereiftere System.
+
+## Order Queue System
+
+Die grundlegende Warteschlangen-Logik für Bestellungen wurde implementiert:
+- Bestellungen werden in einer Queue verwaltet
+- Kunden werden der Reihe nach bedient
+- System zur Validierung von korrekten/falschen Bestellungen
+
+## Serve Correct/Wrong Logik
+
+Ein System zur Überprüfung, ob eine Bestellung korrekt erfüllt wurde:
+- Vergleich der gelieferten Zutaten mit den bestellten
+- Feedback an den Spieler (richtig/falsch)
+- Grundlage für das spätere Bewertungssystem
+
+## Logik-Trennung
+
+Die Spiellogik wurde in separate Manager-Klassen aufgeteilt:
+- **Bessere Code-Organisation**: Jeder Manager hat eine klare Verantwortung
+- **Unabhängige Weiterentwicklung**: Teams können parallel an verschiedenen Systemen arbeiten
+- **Grundlage für GameManager**: Die spätere zentrale Spielsteuerung baut auf dieser Trennung auf
+
+Diese frühe Architekturentscheidung ermöglichte die modulare Struktur des finalen Spiels mit separaten Managern für Zeit, Bestellungen, Kunden und Bewertung.
+
+---
+
+
 # Spieler (Player)
 # Level-Management
 # Game Loop
