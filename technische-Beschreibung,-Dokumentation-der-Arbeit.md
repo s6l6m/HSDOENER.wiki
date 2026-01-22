@@ -162,6 +162,7 @@ func generate_small_doner() -> Array[Ingredient]:
 
 	print("[DoenerGenerator] Order created:", ingredients.map(func(i): return i.name))
 	return ingredients
+```
 
 **2. Zutaten sammeln und kombinieren**  
 Der Spieler sammelt Zutaten als einzelne Items, die als eigene Objekte (z. B. IngredientEntity in ingredient_entity.gd) im Spiel existieren. Diese Items werden zunächst im Spielerobjekt gehalten (siehe player.gd, Feld held_item_entity).
@@ -173,10 +174,10 @@ Nach der Übergabe prüft das Order-Objekt, wie gut die Bestellung erfüllt wurd
 * evaluate_freshness(): Berechnung wie viele Zutaten sind korrekt, falsch oder fehlend sind
 * evaluate_freshness(): Berechnung der durchschnittlichen Frische der gelieferten Zutaten
 * evaluate_time_left(): Berechnung der verbleibenden Zeit bis zum Ablauf des Zeitlimits
+
 Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kombiniert. Der Scoring Manager (scoring_manager.gd) berechnet daraus das Münz-Delta (Belohnung oder Abzug) und sendet ein Signal mit dem Ergebnis (order_evaluated). Die Bewertung und das Ergebnis werden im Spiel z. B. für die Anzeige von Münzen und das Levelziel verwendet.
 
 
-# Stationen (Stations)
 
 
 # Items und Zutaten (Ingredients/Items) [Leon, Leonard]
@@ -262,6 +263,9 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 * Fehlende Anzeige: Der Spieler sieht aktuell nicht, ob Gemüse alt ist. Geplant ist eine optische Änderung (z. B. Gemüse verfärbt sich dunkel/braun).
 
 * Feste Werte: Die 120 Sekunden sind aktuell fest im Code ("hardcoded"). Das sollte später vom Schwierigkeitsgrad oder der Größe der Bestellung abhängen.
+
+
+# Stationen (Stations)
 # Spieler (Player)
 # Level-Management
 # Game Loop
