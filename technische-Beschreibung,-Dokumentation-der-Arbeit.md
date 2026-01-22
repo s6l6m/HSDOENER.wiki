@@ -293,6 +293,20 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 
 
 # Stationen (Stations)
+### Sprites [Leonard]
+Die Erstellung der visuellen Assets für die Stationen erfolgte in einem mehrstufigen Prozess:
+
+1. Konzeption & KI-Generierung: Zunächst wurde mittels KI eine grafische Vorlage erstellt, die als gestalterische Basis diente.
+
+2. Post-Processing (Photoshop): Die Rohvorlage wurde in Photoshop nachbearbeitet. Dabei wurde das Bild auf die Zielauflösung skaliert, Pixelfehler wurden korrigiert und die Details für den In-Game-Einsatz geschärft. Das Resultat ist das Base-Sprite (Default-Station).
+Modulares Layer-System: Um die verschiedenen Stationen (z. B. Schneidestation, Tomatenbox) zu erstellen, wurde ein Ebenen-Modell verwendet. Alle Stationen nutzen das identische Base-Sprite als Fundament. Die spezifischen Funktionen werden durch zusätzliche Overlays dargestellt.
+
+<img width="128" height="128" alt="Gurke" src="https://github.com/user-attachments/assets/753bd209-b987-4a71-9c0c-336f5bc086da" />
+<img width="128" height="128" alt="Salat" src="https://github.com/user-attachments/assets/d4a2e08e-eaef-466a-9a2e-7a00aefd0f16" />
+<img width="128" height="128" alt="Sosse" src="https://github.com/user-attachments/assets/58ceda9d-d6b7-41a7-984a-d1f778f38685" />
+<img width="128" height="128" alt="workstation_up" src="https://github.com/user-attachments/assets/5695656e-d951-4c14-85ba-ecaf7f108bb4"/>  
+Dieser Workflow bietet gegenüber traditionellen Methoden erhebliche strategische Vorteile. Zunächst ist dieser Prozess signifikant schneller als das manuelle Pixeln jedes einzelnen Assets von Grund auf, was die Entwicklungszeit drastisch verkürzt. Zudem senkt er die Einstiegshürde für das Projektteam: Er ermöglicht es, hochwertige visuelle Ergebnisse zu erzielen, ohne dass tiefgreifende künstlerische Begabung oder langjährige Erfahrung in der Pixel-Art erforderlich sind. Ein weiterer entscheidender Faktor ist die Rechtssicherheit. Da sämtliche Assets auf Basis eigener KI-Generierungen und anschließender manueller Modifikationen erstellt wurden, entfällt die Gefahr von Urheberrechtsverletzungen, da keine fremden Assets aus dem Internet bezogen werden müssen.
+
 # Spieler (Player)
 # Level-Management
 # Game Loop
