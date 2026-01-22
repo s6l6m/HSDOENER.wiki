@@ -8,6 +8,31 @@ Jeder Kunde besitzt eine eigene Bewegungsgeschwindigkeit, eine Zielposition und 
 Die visuelle Darstellung des Charakters erfolgt über ein AnimatedSprite2D, dessen Erscheinungsbild zur Laufzeit dynamisch angepasst werden kann. Hierfür ermöglicht die Methode set_skin_frames() das Laden unterschiedlicher SpriteFrames sowie das Abspielen der entsprechenden Animationen.
 Insgesamt stehen 10 verschiedene Sprite-Sheets zur Verfügung, die Animationen für alle vier Bewegungsrichtungen (links, rechts, oben, unten) beinhalten. Die Basis-Assets wurden ursprünglich mit dem (Vitruvian Studio Character Editor) erstellt. Da dieser die Grafiken jedoch nativ nur in einer Auflösung von 64 Pixeln ausgibt, wurden sie anschließend mittels Photoshop hochskaliert. Die finalen Texturen liegen als Ressourcen vor, um eine performante Einbindung während des Spielablaufs zu gewährleisten.
 <img width="1024" height="512" alt="customer-animation-2" src="https://github.com/user-attachments/assets/5cd8b9ad-52b0-47a0-871b-7ac446d60588" />  
+```gdscript
+func _update_animation(direction: Vector2) -> void:
+	if not animated_sprite:
+		return
+	
+	if direction == Vector2.ZERO:
+		animated_sprite.play("idle")
+		return
+	
+	# Winkel in Grad umrechnen (0° = rechts, 90° = unten, -90° = oben, 180° = links)
+	var degrees = rad_to_deg(direction.normalized().angle())
+	
+	var animation_name: String
+	if degrees >= -45.0 and degrees < 45.0:
+		animation_name = "right"
+	elif degrees >= 45.0 and degrees < 135.0:
+		animation_name = "down"
+	elif degrees >= 135.0 or degrees < -135.0:
+		animation_name = "left"
+	else:  # degrees >= -135.0 and degrees < -45.0
+		animation_name = "up"
+	
+	if animated_sprite.animation != animation_name:
+		animated_sprite.play(animation_name)
+```
 Kunden werden im Spiel nicht einzeln, sondern als Gruppe verwaltet. Die Verwaltung übernimmt ein spezieller Manager (CustomerManager), der für das Erzeugen, Platzieren und Entfernen der Kunden zuständig ist. Der Manager sorgt dafür, dass immer eine bestimmte Anzahl von Kunden im Spiel aktiv ist und neue Kunden nachrücken, sobald Plätze frei werden. Die Warteschlange der Kunden ist ein zentrales Element: Kunden werden an definierten Positionen vor dem Tresen aufgereiht. Jeder Kunde erhält beim Erscheinen eine Position in dieser Warteschlange. Die Reihenfolge bestimmt, welcher Kunde als nächstes bedient werden kann. Sobald ein Kunde bedient wurde und die Szene verlässt, rücken die übrigen Kunden in der Warteschlange automatisch nach. Der Teil des Tresens vor dem ein Kunde steht wird in seiner Farbe markiert, damit der Spieler die Bestellung dem Kunden zuordnen kann. Die Verwaltung der Warteschlange erfolgt über eine Liste oder ein Array, in dem die aktiven Kundenobjekte gespeichert sind. Der Manager aktualisiert die Positionen der Kunden, wenn sich die Warteschlange verändert. Dadurch bleibt die Reihenfolge immer konsistent, und es ist klar, welcher Kunde als nächstes an der Reihe ist.  
 <img width="523" height="516" alt="image" src="https://github.com/user-attachments/assets/20af8a86-8321-4cb6-983a-6c8f35ccaee3" />
 ### Ausblick
