@@ -281,8 +281,8 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 
   
 
-**Formel**:
-<img width="537" height="100" alt="image" src="https://github.com/user-attachments/assets/559a3e5a-6578-4cd5-acfc-ef4f8ac6d224" />
+**Formel**:  
+<img width="268" height="50" alt="image" src="https://github.com/user-attachments/assets/559a3e5a-6578-4cd5-acfc-ef4f8ac6d224" />  
  - es wird normalisierter Wert zurückgegeben, damit er in den Gesamtscore einfliessen kann
 
 ### Probleme & To-Dos
