@@ -324,7 +324,7 @@ Player (CharacterBody2D)
 └── Station Interaction System
 ```
 
-## State Machine
+## State Machine [Salah]
 
 Der Spieler durchläuft verschiedene Zustände:
 - **FREE**: Normale Bewegung möglich
@@ -410,7 +410,7 @@ func _input(event: InputEvent) -> void:
         _update_interaction_buttons()
 ```
 
-## Zelda-Style Item Holding
+## Zelda-Style Item Holding [Salah]
 
 Items werden über dem Kopf des Spielers angezeigt mit einer sanften Bobbing-Animation während der Bewegung. Ein weißer, abgerundeter Hintergrund-Bubble umrahmt das gehaltene Item.
 
@@ -468,7 +468,7 @@ func pick_up_item(item: ItemEntity) -> bool:
 }
 ```
 
-## 8-Richtungen Animation
+## 8-Richtungen Animation [Salah]
 
 Die Bewegungsanimation unterstützt 8 Richtungen für flüssigere Darstellung:
 
@@ -495,7 +495,7 @@ func _get_run_animation(dir: Vector2) -> String:
     return "run_up_right"
 ```
 
-### Richtungsabhängige Idle-Animation
+### Richtungsabhängige Idle-Animation [Salah] 
 
 Beim Stehenbleiben wird je nach letzter Blickrichtung die passende Idle-Animation gewählt:
 
@@ -553,7 +553,7 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 
 Das Charakterauswahlsystem ermöglicht es beiden Spielern, vor Spielbeginn ihren Koch-Charakter auszuwählen. Das System ist inspiriert vom Mortal Kombat Auswahlbildschirm mit simultaner Spielerauswahl.
 
-## Architektur
+## Architektur [Salah]
 
 Das System besteht aus drei Hauptkomponenten:
 
@@ -564,7 +564,7 @@ CharacterSelectionManager (Autoload)
 └── GameState.character_selections (Persistenz)
 ```
 
-### 1. CharacterData (Resource)
+### 1. CharacterData (Resource) [Salah]
 
 Speichert die Daten eines einzelnen Charakters:
 
@@ -588,7 +588,7 @@ extends Resource
 @export_multiline var description: String = ""
 ```
 
-### 2. CharacterDatabase (Resource)
+### 2. CharacterDatabase (Resource) [Salah]
 
 Verwaltet alle verfügbaren Charaktere:
 
@@ -611,7 +611,7 @@ func get_all_characters() -> Array[CharacterData]:
     return characters
 ```
 
-### 3. CharacterSelectionManager
+### 3. CharacterSelectionManager [Salah]
 
 Verwaltet die aktuelle Auswahl während der Session:
 
@@ -649,7 +649,7 @@ static func get_sprite_frames_for_player(game_state: GameState, player_number: P
     return character.sprite_frames if character else null
 ```
 
-## Verfügbare Charaktere 
+## Verfügbare Charaktere [Salah]
 
 Es stehen 6 verschiedene Koch-Charaktere zur Auswahl:
 - Chef One
@@ -676,7 +676,7 @@ Beide Spieler können gleichzeitig ihren Charakter auswählen. Mit der Leertaste
 
 Die Stationen wurden mit visuellen Effekten erweitert, um das Gameplay-Feedback zu verbessern und das Spielerlebnis immersiver zu gestalten.
 
-## Dönerspieß (DonerStation)
+## Dönerspieß (DonerStation) [Salah] 
 
 ### Rotations-Animation
 
@@ -705,7 +705,7 @@ func _stop_cook_pulse() -> void:
         cook_tween = null
 ```
 
-### Cutting Shake Animation
+### Cutting Shake Animation [Salah]
 
 Während des Fleisch-Schneidens wackelt der Spieß:
 
@@ -729,7 +729,7 @@ func _stop_cutting_shake() -> void:
             .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 ```
 
-### Partikel-Systeme
+### Partikel-Systeme [Salah]
 
 - **SteamParticles**: Dampf über dem Spieß
   - Normale Farbe: `Color(1, 1, 1, 0.35)` (weißer Dampf)
@@ -743,9 +743,9 @@ func _set_steam(emitting: bool, color: Color) -> void:
         steam_particles.color = color
 ```
 
-### Richtungsunterstützung
+### Richtungsunterstützung [Salah]
 
-Der Spieß kann in 4 Richtungen platziert werden (UP, RIGHT, DOWN, LEFT). Alle visuellen Elemente (Sprite, Steam, Fire) werden entsprechend rotiert und positioniert:
+Der Spieß Rontiert sich kontinuierlich. Alle visuellen Elemente (Sprite, Steam, Fire) werden entsprechend rotiert und positioniert:
 
 ```gdscript
 func _update_doner_direction() -> void:
@@ -765,7 +765,7 @@ func _update_doner_direction() -> void:
         # ... DOWN und LEFT analog
 ```
 
-### Visueller Zustand bei Verbrennung
+### Visueller Zustand bei Verbrennung [Salah]
 
 ```gdscript
 func _update_visual_state() -> void:
@@ -783,7 +783,7 @@ func _update_visual_state() -> void:
 
 ## Schneidestation (CuttingStation)
 
-### Ingredient Shake
+### Ingredient Shake [Salah]
 
 Während des Schneidens wackelt die Zutat horizontal:
 
@@ -809,7 +809,7 @@ func _stop_ingredient_shake() -> void:
         food.position.x = 0
 ```
 
-### Steam Particles
+### Steam Particles [Salah] 
 
 Dampf steigt während des Schneidens auf:
 
@@ -852,21 +852,21 @@ func _update_cutting(delta: float) -> void:
 
 Im November 2025 wurde die erste Version des Bestellungssystems implementiert, die später von Leonard erweitert wurde. Diese frühe Arbeit legte den Grundstein für das ausgereiftere System.
 
-## Order Queue System
+## Order Queue System [Salah]
 
 Die grundlegende Warteschlangen-Logik für Bestellungen wurde implementiert:
 - Bestellungen werden in einer Queue verwaltet
 - Kunden werden der Reihe nach bedient
 - System zur Validierung von korrekten/falschen Bestellungen
 
-## Serve Correct/Wrong Logik
+## Serve Correct/Wrong Logik [Salah]
 
 Ein System zur Überprüfung, ob eine Bestellung korrekt erfüllt wurde:
 - Vergleich der gelieferten Zutaten mit den bestellten
 - Feedback an den Spieler (richtig/falsch)
 - Grundlage für das spätere Bewertungssystem
 
-## Logik-Trennung
+## Logik-Trennung [Salah]
 
 Die Spiellogik wurde in separate Manager-Klassen aufgeteilt:
 - **Bessere Code-Organisation**: Jeder Manager hat eine klare Verantwortung
