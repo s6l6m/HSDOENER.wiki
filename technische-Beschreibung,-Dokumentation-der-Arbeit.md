@@ -538,7 +538,7 @@ func set_state(new_state: State) -> void:
 [DISABLED] - Pausiert alle Eingaben
 ```
 
-## Zwei-Spieler Input-Mapping [Salah]
+## Zwei-Spieler Input-Mapping [Salam]
 
 Das System unterstützt zwei Spieler mit unterschiedlichen Eingabegeräten:
 
@@ -572,7 +572,7 @@ const INPUT_MAP := {
 }
 ```
 
-### Dynamisches Controller/Keyboard Icon-Switching [Salah]
+### Dynamisches Controller/Keyboard Icon-Switching [Salam]
 
 Das System erkennt automatisch, ob der Spieler Tastatur oder Controller verwendet und passt die angezeigten Icons entsprechend an:
 
