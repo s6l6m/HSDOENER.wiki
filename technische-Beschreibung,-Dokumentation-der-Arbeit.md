@@ -732,12 +732,15 @@ func _start_cutting_animation() -> void:
 
 Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung. Die Sprite-Frames werden über das Character Selection System geladen.
 
+### Sprite-Sheets (alle Animationen)
+
+<img width="384" height="512" alt="Player 1 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%201.png" />
+<img width="384" height="512" alt="Player 2 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%202.png" />
+
+### Idle-Sprites (Vorschau)
+
 <img width="128" height="128" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
 <img width="128" height="128" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
-<img width="128" height="128" alt="Player 3 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player3idle.png" />
-<img width="128" height="128" alt="Player 4 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player4idle.png" />
-<img width="128" height="128" alt="Player 5 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player5idle.png" />
-<img width="128" height="128" alt="Player 6 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player6idle.png" />
 
 ---
 
