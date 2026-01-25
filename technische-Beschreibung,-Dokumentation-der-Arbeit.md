@@ -70,6 +70,7 @@ In [`default_bus_layout.tres`](https://github.com/s6l6m/HSDOENER/blob/main/defau
 Für das In-Game Audio-Effekten wurde ein spezialisierter [`AudioPlayerManager`](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/audio_player_manager.tscn) entwickelt. Im Gegensatz zu den globalen Autoloads wird dieser nur innerhalb der Spielszenen instanziiert. Dabei ist folgendes wichtig:
 - **[AudioCue](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/AudioCue.gd):** Eine eigene Ressourcen-Klasse, die Parameter wie `Lautstärke`,  `loop`, `unpausable` und den AudioStream bündelt. 
 <img width="509" height="235" alt="AudioCue example" src="https://github.com/user-attachments/assets/6da93041-2984-4346-b131-c8a25c0b528a" />
+
 - **Statische Instanz:** Der Manager nutzt ein **Singleton-Pattern** via `static var _instance`, das im `_ready`-Lifecycle zugewiesen wird. Dies ermöglicht einen einfachen Zugriff ohne die Notwendigkeit eines permanenten Autoloads.
 - **Enum-basierte Steuerung:** Sounds werden über eine `AudioID` (Enum) aufgerufen. Dies verhindert Tippfehler bei Dateipfaden und macht den Code wartungsfreundlicher:
 `AudioPlayerManager.play(AudioPlayerManager.AudioID.PLAYER_MOVE)` Beim Aufruf generiert der Manager automatisch einen `AudioStreamPlayer` und gibt diesen zurück. Einmalige Sounds werden nach dem Abspielen automatisch aus dem Speicher entfernt (`queue_free`). Loop-Sounds bleiben aktiv, bis sie explizit über ihre Referenz gestoppt werden `AudioPlayerManager.stop(audio_player_instance)`.
