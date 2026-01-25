@@ -1319,6 +1319,88 @@ Unterklassen, die eine B-Aktion anbieten, überschreiben typischerweise:
 
 Der Player ruft `interact_b()` nur auf, wenn `supports_interact_b()` true liefert.
 
+---
+
+### 4) CuttingStation
+
+Die `CuttingStation` überschreibt/ergänzt das Standardverhalten durch eine **zeitbasierte Schneidaktion**, die über B gestartet wird. Dabei wird der Player während der Aktion in `State.CUTTING` gesetzt (Bewegung + weitere Interaktionen gesperrt).
+
+#### Start: `interact_b(player)`
+
+-   Nur möglich, wenn ein Ingredient auf der Station liegt und noch nicht vorbereitet ist.
+    
+-   Aktiviert Effekte, setzt State und startet den Prozess.
+    
+
+```gdscript
+func supports_interact_b() -> bool:
+    return true
+
+func interact_b(player: Player) -> void:
+    if not stored_ingredient or stored_ingredient.is_prepared:
+        return
+
+    cutting = true
+    _player_cutting = player
+    player.set_state(Player.State.CUTTING)
+    _set_effects(true)
+```
+
+#### Laufzeit: `_update_cutting()`
+
+Die Station aktualisiert den Fortschritt kontinuierlich.  
+Wichtig ist hier die UI/Feedback-Logik:
+
+-   Progressbar ist sichtbar, solange Fortschritt > 0
+    
+-   Wenn nicht aktiv geschnitten wird, läuft der Fortschritt langsam zurück
+    
+
+```gdscript
+func _update_cutting(delta: float) -> void:
+    progress_bar.visible = cutting_progress > 0.0
+
+    if not cutting:
+        if cutting_progress > 0.0:
+            cutting_progress -= delta / 2
+            progress_bar.value = (cutting_progress / CUTTING_DURATION) * 100
+    else:
+        if cutting_progress < CUTTING_DURATION:
+            cutting_progress += delta
+            progress_bar.value = (cutting_progress / CUTTING_DURATION) * 100
+        else:
+            _finish_cut()
+```
+
+#### Abschluss: `_finish_cut()`
+
+Beim Abschluss wird das Ingredient vorbereitet, Effekte werden gestoppt und der Player wird wieder freigegeben.
+
+```gdscript
+func _finish_cut() -> void:
+    cutting = false
+    cutting_progress = CUTTING_DURATION
+
+    if stored_ingredient:
+        stored_ingredient.set_prepared(true)
+
+    _set_effects(false)
+
+    if _player_cutting:
+        _player_cutting.set_state(Player.State.FREE)
+        _player_cutting = null`
+```
+
+Damit entsteht ein klarer, wiederholbarer Ablauf:
+
+1.  Ingredient auf Station
+    
+2.  Schneiden starten
+    
+3.  warten bis Abschluss
+    
+4.  Ingredient aufnehmen/weiterverwenden
+
 ## Visual Effects - Stationen [Salah]
 
 > **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
