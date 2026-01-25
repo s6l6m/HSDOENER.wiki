@@ -1805,6 +1805,181 @@ func _input(event: InputEvent) -> void:
         _update_interaction_buttons()
 ```
 
+
+## Interaktions- & Pickup-System (Player) [Leon]
+
+Der Player besitzt ein generisches Interaktionssystem, das vollständig über **Delegation** funktioniert: Der Player entscheidet nur *welche* Station aktiv ist und *wann* interagiert wird – die Station entscheidet *was* passiert. Zusätzlich verwaltet der Player ein eigenes Pickup-/Drop-System für Items inklusive Sonderfällen (z.B. automatisches Kombinieren in einen Döner).
+
+---
+
+### 1) Grundprinzip: aktive Station & Input-Delegation
+
+Der Player führt zwei zentrale Datenstrukturen:
+
+- `stations_in_range`: alle Stationen, deren InteractionArea aktuell überlappt
+- `current_station`: die Station, an die Interaktionen weitergereicht werden
+
+Beim Start verbindet der Player alle Stationen aus der Gruppe `"stations"` mit seinen Callbacks:
+
+```gdscript
+func _connect_stations() -> void:
+	for station in get_tree().get_nodes_in_group("stations"):
+		station.player_entered_station.connect(_on_player_entered_station)
+		station.player_exited_station.connect(_on_player_exited_station)
+```
+Beim Betreten/Verlassen werden Stationen zur Liste hinzugefügt/entfernt und anschließend die aktive Station neu gewählt:
+
+```gdscript
+func _on_player_entered_station(player, station) -> void:
+	if player != self: return
+	stations_in_range.append(station)
+	_update_current_station()
+
+func _on_player_exited_station(player, station) -> void:
+	if player != self: return
+	stations_in_range.erase(station)
+	_update_current_station()
+```
+
+Die aktive Station (`current_station`) wird so bestimmt, dass Interaktionen konsistent bleiben, auch wenn mehrere Stationen gleichzeitig in Reichweite sind (z.B. Priorisierung bestimmter Stationstypen wie CounterSlots).
+
+---
+
+### 2) Interaktions-Input: A/B
+
+Die Eingabe wird in `_handle_interactions()` ausgewertet. Der Player führt dabei **keine stationsspezifische Logik** aus, sondern ruft Methoden auf der aktiven Station auf.
+
+-   **A-Taste** → primäre Interaktion: `current_station.interact(self)`
+    
+-   **B-Taste** → sekundäre Interaktion (nur wenn unterstützt): `current_station.interact_b(self)`
+    
+
+Zusätzlich gilt: Interaktionen werden nur ausgeführt, wenn der Player „frei“ ist (siehe State-Abschnitt).
+
+```gdscript
+func _handle_interactions() -> void:
+	if current_station == null:
+		return
+	if not can_move():
+		return
+
+	if Input.is_action_just_pressed(interact_a):
+		current_station.interact(self)
+
+	if Input.is_action_just_pressed(interact_b) and _station_supports_interact_b(current_station):
+		current_station.interact_b(self)
+```
+
+---
+
+### 3) Player-State als Sperre für Aktionen (FREE/CARRYING vs. CUTTING)
+
+Der Player besitzt Zustände, die gezielt bestimmte Aktionen sperren. Für das Interaktionssystem ist relevant:
+
+-   `FREE` / `CARRYING`: Interaktion und Bewegung sind erlaubt
+    
+-   `CUTTING`: Interaktion und Bewegung sind blockiert (z.B. während Schneiden/Reset an Stationen)
+    
+
+```gdscript
+func can_move() -> bool:
+	return current_state in [State.FREE, State.CARRYING]
+```
+
+Damit können Stationen zeitbasierte Aktionen sauber durchsetzen: Sobald eine Station den Player auf `CUTTING` setzt, kann der Spieler nicht „wegsteuern“ oder parallel andere Aktionen ausführen.
+
+---
+
+### 4) Item-Handling: Held Item, Pickup, Drop
+
+Der Player kann genau **ein Item gleichzeitig halten**. Dieses wird in `held_item_entity` gespeichert und visuell am `held_item_anchor` über dem Player dargestellt (inkl. Bubble + Bobbing).
+
+#### a) Item aufnehmen: `pick_up_item(item: ItemEntity) -> bool`
+
+Beim Aufnehmen passieren drei Dinge:
+
+1.  Validierung (darf der Player überhaupt etwas aufnehmen?)
+    
+2.  Sonderfall-Handling (siehe unten)
+    
+3.  Attach des Items an den `held_item_anchor` + UI-Update
+    
+
+```gdscript
+func pick_up_item(item: ItemEntity) -> bool:
+	if not item:
+		return false
+
+	# ... Special case: Döner + Ingredient = automatisches Hinzufügen
+	
+	# Default case
+	if not held_item_entity:
+		held_item_entity = item
+		item.attach_to(held_item_anchor)
+		item.visible = true
+		item_background.visible = true
+		item_picked_up.emit(item)
+		set_state(State.CARRYING)
+		return true
+
+	return false
+```
+
+### b) Sonderfall: Automatisches Zutaten-Kombinieren [Leonard]
+
+Wenn der Spieler bereits einen Döner hält und eine Zutat aufnimmt, wird diese automatisch zum Döner hinzugefügt:
+
+```gdscript
+func pick_up_item(item: ItemEntity) -> bool:
+    # Special case: Döner + Ingredient = automatisches Hinzufügen
+    if held_item_entity is DonerEntity and item is IngredientEntity:
+        var doner := held_item_entity as DonerEntity
+        var ingredient_entity := item as IngredientEntity
+        if doner.add_ingredient(ingredient_entity):
+            return true
+        return false
+
+    # Symmetrisch: Ingredient + Döner
+    if held_item_entity is IngredientEntity and item is DonerEntity:
+        var ingredient_entity := held_item_entity as IngredientEntity
+        var doner := item as DonerEntity
+        if doner.add_ingredient(ingredient_entity):
+            held_item_entity = doner
+            doner.attach_to(held_item_anchor)
+            doner.visible = true
+            item_background.visible = true
+            return true
+        return false
+    # ... normale Aufnahme-Logik
+}
+```
+
+#### c) Item ablegen: `drop_item() -> ItemEntity`
+
+Beim Ablegen wird das aktuell gehaltene Item zurückgegeben, entkoppelt und der Player wird wieder „frei“.
+
+```gdscript
+func drop_item() -> ItemEntity:
+	var item := held_item_entity
+	held_item_entity = null
+	item_background.visible = false
+	set_state(State.FREE)
+	return item
+```
+
+---
+
+### 5) UI-Feedback: Interaktions-Icons abhängig von Station
+
+Der Player blendet Interaktionshinweise ein, sobald `current_station` existiert:
+
+-   A-Hint sichtbar, wenn eine Station aktiv ist
+    
+-   B-Hint sichtbar, wenn die Station `supports_interact_b()` anbietet
+    
+
+Das UI folgt somit exakt der tatsächlich verfügbaren Interaktion und reduziert Fehlversuche durch nicht vorhandene Aktionen.
+
 ## Zelda-Style Item Holding [Salah]
 
 > **Issue:** [#99 - items holding ux ui](https://github.com/s6l6m/HSDOENER/issues/99)
@@ -1835,35 +2010,6 @@ func _stop_bobbing() -> void:
     var return_tween := create_tween()
     return_tween.tween_property(held_item_anchor, "position", base_held_item_offset, 0.15) \
         .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-```
-
-### Automatisches Zutaten-Kombinieren [Leonard]
-
-Wenn der Spieler bereits einen Döner hält und eine Zutat aufnimmt, wird diese automatisch zum Döner hinzugefügt:
-
-```gdscript
-func pick_up_item(item: ItemEntity) -> bool:
-    # Special case: Döner + Ingredient = automatisches Hinzufügen
-    if held_item_entity is DonerEntity and item is IngredientEntity:
-        var doner := held_item_entity as DonerEntity
-        var ingredient_entity := item as IngredientEntity
-        if doner.add_ingredient(ingredient_entity):
-            return true
-        return false
-
-    # Symmetrisch: Ingredient + Döner
-    if held_item_entity is IngredientEntity and item is DonerEntity:
-        var ingredient_entity := held_item_entity as IngredientEntity
-        var doner := item as DonerEntity
-        if doner.add_ingredient(ingredient_entity):
-            held_item_entity = doner
-            doner.attach_to(held_item_anchor)
-            doner.visible = true
-            item_background.visible = true
-            return true
-        return false
-    # ... normale Aufnahme-Logik
-}
 ```
 
 ## 8-Richtungen Animation [Salah]
