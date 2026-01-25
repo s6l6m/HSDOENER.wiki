@@ -340,29 +340,6 @@ func _stop_cook_pulse() -> void:
         cook_tween = null
 ```
 
-#### Cutting Shake Animation [Salah]
-
-Während des Fleisch-Schneidens wackelt der Spieß:
-
-```gdscript
-func _start_cutting_shake() -> void:
-    if not doner_sprite or (shake_tween and shake_tween.is_running()):
-        return
-
-    shake_tween = create_tween().set_loops()
-    shake_tween.tween_property(doner_sprite, "position:x", _base_sprite_position.x + 2, 0.04)
-    shake_tween.tween_property(doner_sprite, "position:x", _base_sprite_position.x - 2, 0.04)
-
-func _stop_cutting_shake() -> void:
-    if shake_tween and shake_tween.is_valid():
-        shake_tween.kill()
-        shake_tween = null
-
-    if doner_sprite and is_instance_valid(doner_sprite):
-        var return_tween := create_tween()
-        return_tween.tween_property(doner_sprite, "position", _base_sprite_position, 0.1) \
-            .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-```
 
 #### Partikel-Systeme [Salah]
 
