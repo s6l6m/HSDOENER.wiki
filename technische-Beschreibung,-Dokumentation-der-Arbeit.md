@@ -2,43 +2,922 @@
 Dieses Wiki dient als zentrale technische Dokumentation für unser Projekt. Es dokumentiert nicht nur den finalen Stand der Entwicklung, sondern beleuchtet primär den Entstehungsprozess der einzelnen Systemkomponenten. Jedes Teammitglied gibt hier detaillierte Einblicke in die technische Umsetzung seiner Verantwortungsbereiche. Es ist jeder Abschnitt mit dem Namen des entsprechenden Verfassers gekennzeichnet.
 
 
-# Kunden, Warteschlange, Theke [Leonard]
-Das Kunden-System ist verantwortlich für die Simulation von Kunden, die in den Döner-Laden kommen, Bestellungen aufgeben und auf ihr Essen warten. Kunden bewegen sich in einer Warteschlange, haben unterschiedliche Erscheinungen und verlassen den Laden, wenn ihre Bestellungen fertig sind oder die Zeit abläuft.
-Jeder Kunde besitzt eine eigene Bewegungsgeschwindigkeit, eine Zielposition und einen Bewegungsstatus. Kunden bewegen sich zu vorgegebenen Positionen (zum Tresen oder Ausgang). Die Methode move_to(pos) setzt das Ziel, und der Kunde bewegt sich darauf zu. Während der Bewegung und beim Erreichen bestimmter Punkte werden Signale ausgesendet, etwa wenn der Kunde die Szene verlässt oder am Ausgang ankommt. Diese Signale können genutzt werden, um weitere Spielereignisse auszulösen.
-Die visuelle Darstellung des Charakters erfolgt über ein AnimatedSprite2D, dessen Erscheinungsbild zur Laufzeit dynamisch angepasst werden kann. Hierfür ermöglicht die Methode set_skin_frames() das Laden unterschiedlicher SpriteFrames sowie das Abspielen der entsprechenden Animationen.
-Insgesamt stehen 10 verschiedene Sprite-Sheets zur Verfügung, die Animationen für alle vier Bewegungsrichtungen (links, rechts, oben, unten) beinhalten. Die Basis-Assets wurden ursprünglich mit dem (Vitruvian Studio Character Editor) erstellt. Da dieser die Grafiken jedoch nativ nur in einer Auflösung von 64 Pixeln ausgibt, wurden sie anschließend mittels Photoshop hochskaliert. Die finalen Texturen liegen als Ressourcen vor, um eine performante Einbindung während des Spielablaufs zu gewährleisten.
-<img width="1024" height="512" alt="customer-animation-2" src="https://github.com/user-attachments/assets/5cd8b9ad-52b0-47a0-871b-7ac446d60588" />
+# Kunden, Warteschlange & Theke [Leonard]
+
+  
+
+## Systemübersicht
+
+  
+
+Das **Kundenverwaltungs-System** simuliert realistische Kundenströme in einem Döner-Restaurant:
+
+  
+
+- Kunden betreten den Laden und stellen sich in die **Warteschlange**
+
+- Jeder Kunde erhält eine **zufällige Erscheinung** (Skin/Charakter)
+
+- Sie bewegen sich zu vorgegebenen Positionen
+
+- Die **Theke wird farblich markiert**, um Bestellungen Kunden zuzuordnen
+
+- Kunden verlassen den Laden nach Bedienung oder bei Timeout
+
+  
+
+**Hauptkomponenten:**
+
+-  `Customer` - Einzelne Kundeninstanz (Bewegung, Zustand, Visualisierung)
+
+-  `CustomerManager` - Verwaltet Pool von aktiven Kunden
+
+- Serving Slot - Verbindung von Player und Customer, Abgabe von Order
+  
+
+## 1. Customer-Klasse: Individuelle Kundenlogik
+
+  
+
+### Datenstruktur
+
+  
+
+Jeder Kunde speichert folgende Eigenschaften:
+
+  
+
 ```gdscript
-func _update_animation(direction: Vector2) -> void:
-    if not animated_sprite:
-        return
 
-    if direction == Vector2.ZERO:
-        animated_sprite.play("idle")
-        return
+class_name Customer
 
-    # Winkel in Grad umrechnen (0° = rechts, 90° = unten, -90° = oben, 180° = links)
-    var degrees = rad_to_deg(direction.normalized().angle())
+  
 
-    var animation_name: String
-    if degrees >= -45.0 and degrees < 45.0:
-        animation_name = "right"
-    elif degrees >= 45.0 and degrees < 135.0:
-        animation_name = "down"
-    elif degrees >= 135.0 or degrees < -135.0:
-        animation_name = "left"
-    else:  # degrees >= -135.0 and degrees < -45.0
-        animation_name = "up"
+var order: Order # Zugeordnete Bestellung
 
-    if animated_sprite.animation != animation_name:
-        animated_sprite.play(animation_name)
+var queue_position: int # Position in Warteschlange (0 = vorne)
+
+var movement_speed: float # Individuelle Bewegungsgeschwindigkeit
+
+var current_position: Vector2 # Aktuelle Position
+
+var target_position: Vector2 # Zielposition
+
+var is_moving: bool # Bewegungsstatus
+
+  
+
+var appearance_index: int # Welcher Skin (0-9)
+
+var tint_color: Color # Farbe für Theken-Markierung
+
 ```
-Kunden werden im Spiel nicht einzeln, sondern als Gruppe verwaltet. Die Verwaltung übernimmt ein spezieller Manager (CustomerManager), der für das Erzeugen, Platzieren und Entfernen der Kunden zuständig ist. Der Manager sorgt dafür, dass immer eine bestimmte Anzahl von Kunden im Spiel aktiv ist und neue Kunden nachrücken, sobald Plätze frei werden. Die Warteschlange der Kunden ist ein zentrales Element: Kunden werden an definierten Positionen vor dem Tresen aufgereiht. Jeder Kunde erhält beim Erscheinen eine Position in dieser Warteschlange. Die Reihenfolge bestimmt, welcher Kunde als nächstes bedient werden kann. Sobald ein Kunde bedient wurde und die Szene verlässt, rücken die übrigen Kunden in der Warteschlange automatisch nach. Der Teil des Tresens vor dem ein Kunde steht wird in seiner Farbe markiert, damit der Spieler die Bestellung dem Kunden zuordnen kann. Die Verwaltung der Warteschlange erfolgt über eine Liste oder ein Array, in dem die aktiven Kundenobjekte gespeichert sind. Der Manager aktualisiert die Positionen der Kunden, wenn sich die Warteschlange verändert. Dadurch bleibt die Reihenfolge immer konsistent, und es ist klar, welcher Kunde als nächstes an der Reihe ist.
+
+  
+
+### Bewegungssystem
+
+  
+
+#### `move_to(target: Vector2) -> void`
+
+  
+
+Setzt ein Bewegungsziel. Der Kunde bewegt sich automatisch hin:
+
+  
+
+```gdscript
+
+func move_to(target: Vector2) -> void:
+
+target_position = target
+
+is_moving = true
+
+  
+
+func _physics_process(delta: float) -> void:
+
+if not is_moving or current_position.distance_to(target_position) < 5.0:
+
+is_moving = false
+
+reached_target.emit()
+
+return
+
+var direction = (target_position - current_position).normalized()
+
+current_position += direction * movement_speed * delta
+
+_update_animation(direction)
+
+```
+
+  
+
+#### Signale für Bewegungsereignisse
+
+  
+
+```gdscript
+
+signal reached_target # Zielposition erreicht
+
+signal reached_counter # Am Tresen angekommen
+
+signal left_scene # Hat Laden verlassen
+
+```
+
+  
+
+Diese Signale können von anderen Systemen (OrderManager, etc.) abonniert werden.
+
+  
+
+## 2. Visuelle Darstellung: Character Skins
+
+  
+
+### Asset-Pipeline
+
+  
+
+**Quellen der Sprites:**
+
+1.  **Basis-Assets:** Erstellt mit dem *Vitruvian Studio Character Editor*
+
+- Native Auflösung: 64×64 Pixel
+
+- 10 verschiedene Character-Designs
+
+  
+
+2.  **Post-Processing:** Hochskalierung in Photoshop
+
+- Vergrößerung auf spielbare Größe (typisch 128×128 oder höher)
+
+- Erhalt der Pixelkunst-Ästhetik
+
+  
+
+3.  **Finale Speicherung:** Als Godot-Ressourcen (`SpriteFrames`)
+
+- Ermöglicht performante Laufzeit-Nutzung
+
+-  `scenes/resources/characters/` oder ähnlich
+
+    
+**Resultat:** Jeder Skin hat Animationen für 4 Bewegungsrichtungen (rechts, links, oben unten) mit jeweils 8 Frames
+
+  
+
+### Dynamisches Laden: `set_skin_frames(skin_index: int)`
+
+  
+
+```gdscript
+
+func set_skin_frames(skin_index: int) -> void:
+
+if skin_index < 0 or skin_index >= AVAILABLE_SKINS:
+
+return
+
+appearance_index = skin_index
+
+var sprite_frames = preload("res://scenes/resources/characters/customer_%d.tres" % skin_index)
+
+animated_sprite.sprite_frames = sprite_frames
+
+animated_sprite.play("idle")
+
+```
+
+  
+
+### Animation nach Bewegungsrichtung: `_update_animation()`
+
+  
+
+Der Bewegungsvektor wird in eine Richtung konvertiert → passende Animation wird gespielt:
+
+  
+
+```gdscript
+
+func _update_animation(direction: Vector2) -> void:
+
+if not animated_sprite:
+
+return
+
+  
+
+if direction == Vector2.ZERO:
+
+animated_sprite.play("idle")
+
+return
+
+  
+
+# Winkel in Grad umrechnen (0° = rechts, 90° = unten, -90° = oben, 180° = links)
+
+var degrees = rad_to_deg(direction.normalized().angle())
+
+  
+
+var animation_name: String
+
+if degrees >= -45.0 and degrees < 45.0:
+
+animation_name = "right"
+
+elif degrees >= 45.0 and degrees < 135.0:
+
+animation_name = "down"
+
+elif degrees >= 135.0 or degrees < -135.0:
+
+animation_name = "left"
+
+else: # degrees >= -135.0 and degrees < -45.0
+
+animation_name = "up"
+
+  
+
+if animated_sprite.animation != animation_name:
+
+animated_sprite.play(animation_name)
+
+```
+
+  
+
+**Logik:** Der Bewegungsvektor wird zu einem Winkel (`atan2`) konvertiert, dann in eine der 4 Richtungen kategorisiert.
+
+
+  
+
+## 3. CustomerManager: Gruppen-Verwaltung
+
+  
+
+### Aufgaben
+
+  
+
+Der `CustomerManager` orchestriert alle Kunden als Gruppe:
+
+  
+
+```gdscript
+
+class_name CustomerManager extends Node
+
+  
+
+var active_customers: Array[Customer] = [] # Aktive Kunden in der Queue
+
+var customer_pool: Array[Customer] = [] # Objekt-Pool (optional)
+
+var max_customers: int = 6
+
+  
+
+func _process(delta: float) -> void:
+
+# Spawn neuer Kunden wenn Platz frei
+
+if active_customers.size() < max_customers:
+
+spawn_customer()
+
+# Update Positionen in Queue
+
+_update_queue_positions()
+
+```
+
+  
+
+### Kunde Spawnen
+
+  
+
+```gdscript
+
+func spawn_customer() -> Customer:
+
+var customer = customer_scene.instantiate()
+
+# Zufällige Erscheinung
+
+customer.set_skin_frames(randi() % 10)
+
+# Zufällige Farbe für Theken-Markierung
+
+customer.tint_color = Color.from_hsv(randf() * 360, 0.7, 0.9)
+
+# In die erste Queue-Position
+
+customer.queue_position = active_customers.size()
+
+active_customers.append(customer)
+
+# Signale verbinden
+
+customer.left_scene.connect(_on_customer_left)
+
+return customer
+
+```
+
+  
+
+---
+
+  
+
+## 4. Queue-System: Warteschlange & Positionen
+
+  
+
+### Queue-Struktur & Szenen-Setup
+
+  
+
+Die Warteschlangen-Positionen werden **in der Szenen-Datei (.tscn) als Marker2D Nodes vordefiniert**:
+
+  
+
+```
+
+Level.tscn
+
+└── Map
+
+└── CustomersMarkers (Node2D)
+
+├── QueuePoint_0 (Marker2D) ← Position 0 
+
+├── QueuePoint_1 (Marker2D) ← Position 1
+
+├── QueuePoint_2 (Marker2D) ← Position 2
+
+├── QueuePoint_3 (Marker2D) ← Position 3
+
+├── QueuePoint_3 (Marker2D) ← Position 4
+
+├── Spawn (Marker2D) ← Startposition (außerhalb)
+
+└── Exit (Marker2D) ← Ausgangsposition
+
+```
+
+  
+
+**Im Inspector des CustomerManager wird ein Array gesetzt:**
+
+  
+
+```gdscript
+
+# Customer_Manager.gd
+
+# Liste der Queue-Positionen (Position2D Nodes)
+@export var queue_points: Array[NodePath]
+
+# Ausgangspunkt für Kunden, die gehen
+@export var exit_point: NodePath
+
+@export var spawn_point: NodePath
+
+```
+
+  
+
+Diese Nodes definieren die exakten **global_position** Koordinaten für die Queue.
+
+  
+
+### Spawning: `spawn_customer()`
+
+  
+
+Wenn ein neuer Kunde gespawnt wird:
+
+  
+
+```gdscript
+
+func spawn_customer(game_difficulty: Level.Difficulty) -> void:
+
+# 1. Prüfen, ob noch Platz in der Schlange ist
+
+if customers.size() >= queue_points.size():
+
+return # Queue ist voll, kein Platz mehr
+
+# 2. Instanz erstellen
+
+var new_customer: Customer = customer_scene.instantiate()
+
+# 3. Zufällige Skin + Farbe
+
+new_customer.set_skin_frames(customer_skins[current_skin_index])
+
+new_customer.color = Color.from_hsv(randf() * 360, 0.7, 0.9)
+
+# 4. Positionierung: Start außerhalb des Spielfeldes
+
+var spawn_pos = get_node(spawn_point).global_position
+
+new_customer.global_position = spawn_pos
+
+# 5. Zur Szene hinzufügen
+
+add_child(new_customer)
+
+# 6. Bewegung zur aktuellen Queue-Position
+
+# customers.size() ist der Index der ersten freien Queue-Stelle
+
+var target_pos = get_node(queue_points[customers.size()]).global_position
+
+new_customer.move_to(target_pos)
+
+# 7. In interne Liste aufnehmen
+
+customers.append(new_customer)
+
+# 8. Bestellung generieren
+
+var order = order_manager.create_doner_order(new_customer, game_difficulty)
+
+new_customer.order = order
+
+```
+
+  
+
+**Ablauf:**
+
+```
+
+spawn_customer() aufgerufen
+
+↓
+
+Kunde wird außerhalb gespawnt (Spawn-Position)
+
+↓
+
+Kunde bewegt sich zu freier Position (automatisch via move_to)
+
+↓
+
+Kunde wartet an seiner Queue-Position
+```
+
+  
+
+### Kunden am Tresen: CounterSlot Integration
+
+  
+
+Die **ServingSlots** (Theken-Plätze) erkennen, welcher Kunde vor ihnen steht:
+
+  
+
+```gdscript
+
+# serving_slot.gd (CounterSlot)
+
+  
+
+# Kunden-Erkennung via Area2D
+
+@onready var interaction_area_customer: Area2D = $InteractionAreaCustomer
+
+  
+
+var active_customer: Customer # Der Kunde, der gerade bedient wird
+
+var customers_in_area: Array[Customer] = [] # Alle Kunden in der Nähe
+
+  
+
+func _on_interaction_area_customer_body_entered(body: Node2D) -> void:
+
+if body is not Customer:
+
+return
+
+# Kunde betritt den Bereich
+
+customers_in_area.append(body)
+
+active_customer = customers_in_area.back() # Letzter = nächster
+
+update_visual()
+
+  
+
+func _on_interaction_area_customer_body_exited(body: Node2D) -> void:
+
+if body is not Customer:
+
+return
+
+# Kunde verlässt den Bereich
+
+customers_in_area.erase(body)
+
+active_customer = customers_in_area.back() if customers_in_area else null
+
+update_visual()
+
+```
+
+  
+
 <img width="523" height="516" alt="image" src="https://github.com/user-attachments/assets/20af8a86-8321-4cb6-983a-6c8f35ccaee3" />
-### Ausblick
-Das Kundensystem könnte erweitert werden, indem weitere Sprite Sheets hinzugefügt werden. Ausserdem könnte die alten verbessert werden indem diagonale Animationen hinzugefügt werden (z.B. right_top, wenn der Kunde nach oben rechts läuft). Zudem können idle Animationen hinzugefügt werden, da der Zustand aktuell nur aus einem Frame besteht.
-# Bestellungen & Bewertung [Leonard]
-Das Bestellungs-System regelt, welche Zutaten ein Kunde verlangt, wie diese gesammelt und übergeben werden, und wie die Bewertung und Belohnung abläuft.
+
+
+  
+
+### Abgeben: `interact_b()` (Playereingabe)
+
+  
+
+Wenn der Spieler einen Döner an einem ServingSlot abgibt:
+
+  
+
+```gdscript
+
+# serving_slot.gd (CounterSlot)
+
+  
+
+func interact_b(_player: Player) -> void:
+
+# Validierung: Ist ein Kunde da? Ist ein Döner da? Hat der Döner Zutaten?
+
+if not active_customer or not stored_doner or stored_doner.ingredients.is_empty():
+
+return
+
+# GÜLTIG: Kopiere Zutaten in die Order
+
+active_customer.order.fulfilled_ingredients = stored_doner.ingredients.duplicate()
+
+active_customer.order.fulfilled_freshness_data = stored_doner.ingredient_freshness_data.duplicate()
+
+# Bewertung durch OrderManager
+
+order_manager.complete_order(active_customer.order)
+
+# Döner entfernen
+
+stored_doner.show_plate_visual = false
+
+stored_doner.queue_free()
+
+stored_doner = null
+
+update_visual()
+
+```
+
+  
+
+**Logik-Fluss:**
+
+  
+
+```
+
+Spieler drückt (C) beim ServingSlot
+
+↓
+
+interact_b() wird aufgerufen
+
+↓
+
+Validierung:
+
+- active_customer != null? ✓ Kunde steht vor Slot
+
+- stored_doner != null? ✓ Teller hat Döner
+
+- ingredients.size() > 0? ✓ Döner hat Zutaten
+
+↓
+
+Fulfillment:
+
+- Zutaten in order.fulfilled_ingredients kopieren
+
+- Frische-Daten speichern
+
+↓
+
+Scoring:
+
+- order_manager.complete_order() → Vergleich mit required_ingredients
+
+↓
+
+Cleanup:
+
+- Döner entfernen
+
+- Slot visuell aktualisieren
+
+↓
+
+Nächster Kunde kann bedient werden
+
+```
+
+  
+
+
+
+
+```
+
+  
+
+### Nachrutschen: Automatische Queue-Verwaltung
+
+  
+
+Wenn der OrderManager die Bestellung als komplett markiert, wird der Kunde entfernt:
+
+  
+
+```gdscript
+
+# customer_manager.gd (Beispiel-Logik)
+
+  
+
+# Der Kunde verlässt die Szene (nach complete_order wurde aufgerufen)
+
+func _on_order_completed(customer: Customer) -> void:
+
+# Kunde aus der internen Liste entfernen
+
+customers.erase(customer)
+
+# Kunde bewegt sich zum Exit
+
+customer.move_to(get_node(exit_point).global_position)
+
+# Nach Erreichen des Exits: queue_free()
+
+await customer.reached_target
+
+customer.queue_free()
+
+```
+
+  
+
+**Cascade-Effekt:**
+
+  
+
+```
+
+Kunde 0 wird bedient & entfernt
+
+↓
+
+customers.size() sinkt von 3 auf 2
+
+↓
+
+Neuer Kunde kann spawnt werden (wenn < max_customers)
+
+↓
+
+Neuer Kunde wird zu QueuePoint_3 bewegt
+
+↓
+
+Queue bleibt gefüllt
+
+```
+
+## 5. Theken-Markierung: Color Coding
+
+  
+
+### Zweck
+
+  
+
+Der Spieler soll visuell sehen, welcher Döner zu welchem Kunden gehört:
+
+  
+
+```
+
+[Theke]
+
+▓▓▓ ░░░ ░░░ ░░░
+
+Rot Blau Grün Gelb
+
+↑
+
+Kunde 0 hat rote Markierung
+
+Der fertige Döner muss auf den roten Platz
+
+```
+
+  
+
+### Implementierung
+
+  
+
+```gdscript
+
+func set_customer_tint(customer: Customer) -> void:
+
+# Theken-Sprite an Position des Kunden färben
+
+var counter_slot = counter_positions[customer.queue_position]
+
+counter_slot.modulate = customer.tint_color
+
+# Order-Widget zeigt auch die Farbe
+
+customer.order.display_color = customer.tint_color
+
+```
+
+  
+
+Jeder Kunde hat eine eindeutige `tint_color`, die:
+
+- Die Theken-Position färbt
+
+- Im Order-Widget angezeigt wird
+### Farbcodierung
+
+  
+
+Jeder Kunde hat eine eindeutige **color-Eigenschaft**. Der ServingSlot zeigt diese Farbe:
+
+  
+
+```gdscript
+
+# serving_slot.gd (CounterSlot)
+
+  
+
+@onready var order_color: Sprite2D = $OrderColor
+
+  
+
+func update_visual() -> void:
+
+content.visible = stored_doner != null
+
+# Färbe den Slot nach dem Kunden
+
+order_color.visible = active_customer != null
+
+if active_customer:
+
+order_color.self_modulate = active_customer.color
+```
+## 6. Lifecycle: Customer-Lebenszyklen
+
+  
+
+
+
+SPAWN
+
+↓
+
+set_skin_frames() + set_order()
+
+↓
+
+move_to(counter) → reaches_counter
+
+↓
+
+WAITING (Kunde steht am Tresen, hat Order)
+
+↓
+
+Spieler serviert Döner → order_fulfilled
+
+↓
+
+move_to(exit) → reached_target
+
+↓
+
+left_scene → queue_free()
+
+↓
+
+REMOVED
+
+```
+
+  
+
+### Timeout-Mechanik
+
+  
+
+Kunden können ungeduldig werden, wenn zu lange gewartet wird:
+
+  
+
+```gdscript
+
+func _process(delta: float) -> void:
+
+wait_time += delta
+
+if wait_time > order.time_limit:
+
+print("Customer ungeduldig! Verlässt ohne Essen.")
+
+leave_scene() # → left_scene Signal
+
+GameState.increase_games_lost()
+
+```
+
+  
+
+---
+
+  
+
+## 7. Asset-Pipeline: Charakter-Erstellung
+### Workflow: Character Pipeline
+
+ 1. Vitruvian Studio Character Editor
+
+-   Erstellung der grundlegenden Character-Designs.
+    
+-   Export der Animationen als **SpriteSheets** (im nativen Format 64×64px).
+    
+
+ 2. Adobe Photoshop (Post-Production)
+
+-   Import der SpriteSheets zur Nachbearbeitung.
+    
+-   **Upscaling:** Skalierung von 64px auf 128px.
+    
+-   **Interpolation:** Nutzung von "Nearest Neighbor" (Harte Kanten), um den scharfen Pixel-Look beizubehalten.
+    
+-   **Polishing:** Korrektur von Artefakten und Hinzufügen von feineren Details.
+    
+-   Export als finale PNG-Datei.
+    
+
+3. Godot Engine (Integration)
+
+-   Import der PNG-Texturen in das Projektverzeichnis.
+    
+-   Erstellung von **SpriteFrames-Ressourcen** (.tres) für die Animationen.
+    
+-   Definition der Animations-Zyklen für alle vier Blickrichtungen.
+    
+-   Optimierung via **`preload()`**, um Ruckler beim Laden während der Laufzeit zu verhindern.
+
+**Resultat:** 10 verschiedene Character-Designs, jeweils mit 4 Bewegungsrichtungen + Idle-Animation
+## 8. Erweiterungsmöglichkeiten
+
+ - Zusätzliche Skins
+ - Diagonale Animationen (z.B. `right_down`)
+ - Animierter `idle` State, Kunden schauen sich um, tippen mit Fuß, wirken ungeduldig etc.
+-  Stimmungs-System: Kundenzufriedenheit sichtbar (Emoticons über Kopf)
+-  Verschiedene Kundentypen: VIPs, in Eile, Große Gruppen, etc.
+-  Dialog-System: Kunden sagen ihre Bestellung laut
+
 
 ## 1. Order-Objekt: Struktur und Erstellung
 ### Datenstruktur
