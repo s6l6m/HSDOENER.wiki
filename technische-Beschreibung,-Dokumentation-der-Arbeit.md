@@ -291,6 +291,8 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 
 * Feste Werte: Die 120 Sekunden sind aktuell fest im Code ("hardcoded"). Das sollte später vom Schwierigkeitsgrad oder der Größe der Bestellung abhängen.
 
+## Döner-Zutaten-Layering System [Leonard]
+Das Döner-Layering-System in HSDOENER ist ein zweischichtiges System, das logische Zutaten-Daten mit visueller Darstellung verbindet. Die `ingredients`-Liste enthält die logischen Daten. Die Layer-Sprites werden dynamisch aktiviert/deaktiviert basierend auf der Ingredienten-Liste.
 
 # Stationen (Stations)
 ### Sprites [Leonard]
