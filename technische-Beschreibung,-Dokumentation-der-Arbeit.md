@@ -294,328 +294,6 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 ## Döner-Zutaten-Layering System [Leonard]
 Das Döner-Layering-System in HSDOENER ist ein zweischichtiges System, das logische Zutaten-Daten mit visueller Darstellung verbindet. Die `ingredients`-Liste enthält die logischen Daten. Die Layer-Sprites werden dynamisch aktiviert/deaktiviert basierend auf der Ingredienten-Liste.
 
-**Datei:** scenes/items/doner_entity.tscn
-
-  
-
-```
-
-DonerEntity (Node2D, z_index=60)
-
-├── Plate (Sprite2D) ......................... Teller
-
-├── Base (Sprite2D, scale=0.666) ............ Döner-Basis
-
-└── Ingredients (Node2D, scale=0.666)
-
-├── brot_unten_1 (Sprite2D)
-
-├── fleisch_1, fleisch_2 (Sprite2D)
-
-├── tomate_1, tomate_2, tomate_3 (Sprite2D)
-
-├── salat_1, salat_2, salat_3 (Sprite2D)
-
-├── zwiebel_1, zwiebel_2, zwiebel_3 (Sprite2D)
-
-├── gurke_1, gurke_2, gurke_3 (Sprite2D)
-
-├── brot_oben_1 (Sprite2D)
-
-└── sosse_1 (Sprite2D)
-
-```
-
-  
-
-**Z-Order (von hinten nach vorne):**
-
-1.  `_brot_unten` - Unteres Brot (Basis)
-
-2.  `_fleisch_layers[]` - Fleisch-Schichten
-
-3.  `_tomate_layers[]` - Tomaten
-
-4.  `_salat_layers[]` - Salat
-
-5.  `_zwiebel_layers[]` - Zwiebeln
-
-6.  `_gurke_layers[]` - Gurken
-
-7.  `_sosse` - Soße
-
-8.  `_brot_oben` - Oberes Brot (Deckel)
-
-  
-
-### Layer-Sprites
-
-  
-
-Die Layer-Sprites werden in `_ready()` erstellt:
-
-  
-
-```gdscript
-
-func _build_doner_layers() -> void:
-
-# Brot
-
-_brot_unten = _create_layer_sprite("brot_unten_1",
-
-preload("res://assets/food/doener/brot-hinten.png"))
-
-# Fleisch (2 Layer)
-
-_fleisch_layers.append(_create_layer_sprite("fleisch_1",
-
-preload("res://assets/food/doener/fleisch.png")))
-
-_fleisch_layers.append(_create_layer_sprite("fleisch_2",
-
-preload("res://assets/food/doener/fleisch-2.png")))
-
-# Tomate (3 Layer)
-
-_tomate_layers.append(_create_layer_sprite("tomate_1",
-
-preload("res://assets/food/doener/tomate-1.png")))
-
-_tomate_layers.append(_create_layer_sprite("tomate_2",
-
-preload("res://assets/food/doener/tomate-2.png")))
-
-_tomate_layers.append(_create_layer_sprite("tomate_3",
-
-preload("res://assets/food/doener/tomate-3.png")))
-
-# ... weitere Layer ...
-
-_brot_oben = _create_layer_sprite("brot_oben_1",
-
-preload("res://assets/food/doener/brot-oben.png"))
-
-_sosse = _create_layer_sprite("sosse_1",
-
-preload("res://assets/food/doener/sosse.png"))
-
-```
-
-  
-### Layer-Erstellung (Asset-Pipeline)
-
-  
-
-Die visuellen Layer wurden durch einen strukturierten Design-Prozess erstellt:
-
-  
-
-1.  **Komposition in Photoshop:** Alle Layer-Komponenten wurden in einer Photoshop-Datei kombiniert, um die Überlagering (Occlusion) der Zutaten zu visualisieren und die optimale Platzierung jedes Layers zu bestimmen.
-
-  
-
-2.  **Export:** Jede Layer-Ebene wurde einzeln als PNG-Datei exportiert (z.B. `fleisch.png`, `tomate-1.png`, `salat-2.png`).
-
-  
-
-3.  **Organisation:** Die PNG-Dateien werden zentral in `assets/food/doener/` gespeichert und via `preload()` in der `_build_doner_layers()`-Methode referenziert.
-
-  
-
-  
-
-## Datenfluss
-
-  
-
-### Von Logical zu Visual
-
-  
-
-```
-
-Spieler platziert Zutat
-
-↓
-
-Player.pick_up_item(IngredientEntity)
-
-↓
-
-DonerEntity.add_ingredient(IngredientEntity)
-
-↓
-
-Validierung (Vorbereitung, Brot-Regel)
-
-↓
-
-ingredients.append(ingredient)
-
-ingredient_freshness_data.append({...})
-
-IngredientEntity.queue_free()
-
-↓
-
-_apply_doner_layers()
-
-↓
-
-```
-
-  
-
-### Visualisierungs-Prozess: `_apply_doner_layers()`
-
-  
-
-```gdscript
-
-func _apply_doner_layers() -> void:
-
-_hide_all_layers()
-
-# Zähle Zutaten pro Typ
-
-var counts: Dictionary = {}
-
-for ing in ingredients:
-
-var key := _render_key_for_item_id(ing.item_id)
-
-counts[key] = int(counts.get(key, 0)) + 1
-
-# Aktiviere Brot wenn vorhanden
-
-if counts.has("brot"):
-
-_brot_unten.visible = true
-
-_brot_oben.visible = true
-
-# Aktiviere Layer basierend auf Anzahl
-
-_set_layers_visible(_fleisch_layers, int(counts.get("fleisch", 0)))
-
-_set_layers_visible(_tomate_layers, int(counts.get("tomate", 0)))
-
-_set_layers_visible(_salat_layers, int(counts.get("salat", 0)))
-
-_set_layers_visible(_zwiebel_layers, int(counts.get("zwiebel", 0)))
-
-_set_layers_visible(_gurke_layers, int(counts.get("gurke", 0)))
-
-# Soße wenn vorhanden
-
-if int(counts.get("sosse", 0)) > 0:
-
-_sosse.visible = true
-
-```
-
-  
-
-### Mapping: `_render_key_for_item_id()`
-
-  
-
-Konvertiert `item_id` in Render-Schlüssel:
-
-  
-
-```gdscript
-
-func _render_key_for_item_id(id: StringName) -> StringName:
-
-match id:
-
-&"brot": return &"brot"
-
-&"fleisch": return &"fleisch"
-
-&"fleisch_burnt": return &"fleisch" # Verbranntes Fleisch = selbes Visuals
-
-&"tomate": return &"tomate"
-
-&"gurke": return &"gurke"
-
-&"salat": return &"salat"
-
-&"zwiebel": return &"zwiebel"
-
-&"sosse": return &"sosse"
-
-_: return &""
-
-```
-
-  
-
-### Layer-Sichtbarkeit: `_set_layers_visible()`
-
-  
-
-```gdscript
-
-func _set_layers_visible(layers: Array[Sprite2D], amount: int) -> void:
-
-# Beispiel: amount=2, layers.size()=3
-
-# → Layer 0 und 1 werden visible, 2 bleibt hidden
-
-var limit: int = mini(amount, layers.size())
-
-for i in range(limit):
-
-layers[i].visible = true
-
-```
-
-**Beispiel:**
-
-```
-
-ingredients: [brot, fleisch, fleisch, tomate]
-
-  
-
-counts = {
-
-"brot": 1,
-
-"fleisch": 2,
-
-"tomate": 1
-
-}
-
-  
-
-Ergebnis:
-
-├── brot_unten: visible = true
-
-├── brot_oben: visible = true
-
-├── fleisch_1: visible = true ✓
-
-├── fleisch_2: visible = true ✓
-
-├── fleisch_3: hidden
-
-├── tomate_1: visible = true ✓
-
-├── tomate_2: hidden
-
-├── tomate_3: hidden
-
-└── sosse: hidden
-
-```
----
-
 # Stationen (Stations)
 ### Sprites [Leonard]
 Die Erstellung der visuellen Assets für die Stationen erfolgte in einem mehrstufigen Prozess:
@@ -633,11 +311,26 @@ Dieser Workflow bietet gegenüber traditionellen Methoden erhebliche strategisch
 
 ## Visual Effects - Stationen [Salah]
 
+> **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
+> **Commits:** [`f858516`](https://github.com/s6l6m/HSDOENER/commit/f858516), [`4e90a71`](https://github.com/s6l6m/HSDOENER/commit/4e90a71), [`b24f2d7`](https://github.com/s6l6m/HSDOENER/commit/b24f2d7)
+
 Die Stationen wurden mit visuellen Effekten erweitert, um das Gameplay-Feedback zu verbessern und das Spielerlebnis immersiver zu gestalten.
 
 ### Dönerspieß (DonerStation) [Salah]
 
+> **Issue:** [#83 - dönerspieß sprite und skalierung](https://github.com/s6l6m/HSDOENER/issues/83), [#112 - Dönerspieß Interaktion verbessern](https://github.com/s6l6m/HSDOENER/issues/112)
+
 #### Rotations-Animation
+
+Die Dönerspieß-Sprites sind als Sprite-Sheets mit Rotations-Frames aufgebaut:
+
+**Normal (8 Frames):**
+
+<img width="512" height="256" alt="Dönerspieß Normal Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessnormal.png" />
+
+**Verbrannt (8 Frames):**
+
+<img width="512" height="256" alt="Dönerspieß Verbrannt Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessburnt.png" />
 
 Der Dönerspieß rotiert kontinuierlich mit zwei Zuständen:
 - `rotate_normal`: Normales, gares Fleisch
@@ -719,6 +412,9 @@ func _update_visual_state() -> void:
 
 ### Schneidestation (CuttingStation) [Salah]
 
+> **Issue:** [#111 - Schneiden animation/Wolke](https://github.com/s6l6m/HSDOENER/issues/111)
+> **Commit:** [`4e90a71`](https://github.com/s6l6m/HSDOENER/commit/4e90a71)
+
 #### Ingredient Shake [Salah]
 
 Während des Schneidens wackelt die Zutat horizontal:
@@ -785,6 +481,9 @@ func _update_cutting(delta: float) -> void:
 ---
 
 # Spieler (Player) [Salah]
+
+> **Issue:** [#60 - Klasse Player erstellen](https://github.com/s6l6m/HSDOENER/issues/60)
+> **Commits:** [`bd3e927`](https://github.com/s6l6m/HSDOENER/commit/bd3e927), [`99e9a70`](https://github.com/s6l6m/HSDOENER/commit/99e9a70)
 
 Das Spieler-System ist das zentrale Gameplay-Element und ermöglicht die Steuerung des Kochs durch einen oder zwei Spieler gleichzeitig.
 
@@ -889,6 +588,9 @@ func _input(event: InputEvent) -> void:
 
 ## Zelda-Style Item Holding [Salah]
 
+> **Issue:** [#99 - items holding ux ui](https://github.com/s6l6m/HSDOENER/issues/99)
+> **Commit:** [`f06d0ad`](https://github.com/s6l6m/HSDOENER/commit/f06d0ad)
+
 Items werden über dem Kopf des Spielers angezeigt mit einer sanften Bobbing-Animation während der Bewegung. Ein weißer, abgerundeter Hintergrund-Bubble umrahmt das gehaltene Item.
 
 ```gdscript
@@ -946,6 +648,9 @@ func pick_up_item(item: ItemEntity) -> bool:
 ```
 
 ## 8-Richtungen Animation [Salah]
+
+> **Issues:** [#79 - 8 directional Player Animation movement player 1](https://github.com/s6l6m/HSDOENER/issues/79), [#82 - 8 directional Player Animation movement player 2](https://github.com/s6l6m/HSDOENER/issues/82)
+> **Commit:** [`99e9a70`](https://github.com/s6l6m/HSDOENER/commit/99e9a70)
 
 Die Bewegungsanimation unterstützt 8 Richtungen für flüssigere Darstellung:
 
@@ -1022,7 +727,46 @@ func _start_cutting_animation() -> void:
 
 ## Sprites [Salah]
 
+> **Issue:** [#82 - 8 directional Player Animation movement player 2](https://github.com/s6l6m/HSDOENER/issues/82)
+> **Commit:** [`73b1532`](https://github.com/s6l6m/HSDOENER/commit/73b1532)
+
 Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung. Die Sprite-Frames werden über das Character Selection System geladen.
+
+<img width="128" height="128" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
+<img width="128" height="128" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
+<img width="128" height="128" alt="Player 3 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player3idle.png" />
+<img width="128" height="128" alt="Player 4 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player4idle.png" />
+<img width="128" height="128" alt="Player 5 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player5idle.png" />
+<img width="128" height="128" alt="Player 6 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player6idle.png" />
+
+---
+
+# Frühe Order/NPC Implementierung [Salah]
+
+Im November 2025 wurde die erste Version des Bestellungssystems implementiert, die später von Leonard erweitert wurde. Diese frühe Arbeit legte den Grundstein für das ausgereiftere System.
+
+## Order Queue System [Salah]
+
+Die grundlegende Warteschlangen-Logik für Bestellungen wurde implementiert:
+- Bestellungen werden in einer Queue verwaltet
+- Kunden werden der Reihe nach bedient
+- System zur Validierung von korrekten/falschen Bestellungen
+
+## Serve Correct/Wrong Logik [Salah]
+
+Ein System zur Überprüfung, ob eine Bestellung korrekt erfüllt wurde:
+- Vergleich der gelieferten Zutaten mit den bestellten
+- Feedback an den Spieler (richtig/falsch)
+- Grundlage für das spätere Bewertungssystem
+
+## Logik-Trennung [Salah]
+
+Die Spiellogik wurde in separate Manager-Klassen aufgeteilt:
+- **Bessere Code-Organisation**: Jeder Manager hat eine klare Verantwortung
+- **Unabhängige Weiterentwicklung**: Teams können parallel an verschiedenen Systemen arbeiten
+- **Grundlage für GameManager**: Die spätere zentrale Spielsteuerung baut auf dieser Trennung auf
+
+Diese frühe Architekturentscheidung ermöglichte die modulare Struktur des finalen Spiels mit separaten Managern für Zeit, Bestellungen, Kunden und Bewertung.
 
 ---
 
@@ -1032,6 +776,9 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 ---
 
 # UI und Menüs [Salah]
+
+> **Issue:** [#102 - Character Selection System Implementation](https://github.com/s6l6m/HSDOENER/issues/102)
+> **Commit:** [`7c04c95`](https://github.com/s6l6m/HSDOENER/commit/7c04c95)
 
 ## Character Selection Menu [Salah]
 
@@ -1274,6 +1021,8 @@ Beide Spieler können gleichzeitig ihren Charakter auswählen. Der Start-Button 
 
 ## Character Selection System - Datenarchitektur [Salah]
 
+> **Issue:** [#102 - Character Selection System Implementation](https://github.com/s6l6m/HSDOENER/issues/102)
+
 Das Charakterauswahlsystem verwendet eine ressourcenbasierte Architektur für maximale Flexibilität.
 
 ### 1. CharacterData (Resource) [Salah]
@@ -1359,12 +1108,13 @@ static func get_sprite_frames_for_player(game_state: GameState, player_number: P
 ### Verfügbare Charaktere [Salah]
 
 Es stehen 6 verschiedene Koch-Charaktere zur Auswahl:
-- Chef One
-- Chef Two
-- Chef Three
-- Chef Four
-- Chef Five
-- Chef Six
+
+<img width="96" height="96" alt="Chef One" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_one_portrait.png" />
+<img width="96" height="96" alt="Chef Two" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_two_portrait.png" />
+<img width="96" height="96" alt="Chef Three" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_three_portrait.png" />
+<img width="96" height="96" alt="Chef Four" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_four_portrait.png" />
+<img width="96" height="96" alt="Chef Five" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_five_portrait.png" />
+<img width="96" height="96" alt="Chef Six" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/resources/characters/portraits/chef_six_portrait.png" />
 
 Jeder Charakter hat eigene Sprite-Frames für alle Animationen (idle, idleBackView, run_up, run_down, run_left, run_right, run_up_left, run_up_right, run_down_left, run_down_right).
 
@@ -1372,7 +1122,12 @@ Jeder Charakter hat eigene Sprite-Frames für alle Animationen (idle, idleBackVi
 
 # Branding & Logo [Salah]
 
+> **Issue:** [#30 - Game Logo](https://github.com/s6l6m/HSDOENER/issues/30)
+> **Commit:** [`c99e10c`](https://github.com/s6l6m/HSDOENER/commit/c99e10c)
+
 ## HSDöner Logo-Integration [Salah]
+
+<img width="256" height="256" alt="HSDöner Logo" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/branding/logo/logo.png" />
 
 Das gesamte visuelle Branding des Spiels wurde durch ein einheitliches Logo-System ersetzt, das das Godot-Standard-Logo durch das HSDöner-Branding ersetzt.
 
