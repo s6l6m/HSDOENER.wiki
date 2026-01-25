@@ -1228,7 +1228,7 @@ Wichtig: Die Basisklasse `WorkStation` definiert eine **Standard-Schnittstelle**
 
 ---
 
-### 1) Interaktionsbereich & Stations-Erkennung
+### 1. Interaktionsbereich & Stations-Erkennung
 
 Jede Station besitzt eine `InteractionArea` (`Area2D`), die den effektiven Interaktionsradius definiert. Betritt oder verlässt ein Player diesen Bereich, sendet die Station entsprechende Signale.
 
@@ -1254,7 +1254,7 @@ func _on_interaction_area_body_exited(body: Node2D) -> void:
 
 ---
 
-### 2) Primäre Interaktionslogik (WorkStation): Ablegen, Aufnehmen, Kombinieren
+### 2. Primäre Interaktionslogik (WorkStation): Ablegen, Aufnehmen, Kombinieren
 
 Die Basisklasse `WorkStation` stellt eine **Default-Interaktion** über `interact(player)` bereit (Item ablegen/aufnehmen sowie Ingredient-Döner-Kombination).  
 Diese Logik ist der „Fallback“, wird aber in vielen Stationen erweitert oder überschrieben (siehe unten).
@@ -1298,7 +1298,7 @@ func interact(player: Player):
 
 ---
 
-### 3) Sekundäre Interaktionslogik (WorkStation): Stationsspezifische Aktionen
+### 3. Sekundäre Interaktionslogik (WorkStation): Stationsspezifische Aktionen
 
 Für eine zweite Aktion (B-Taste) definiert `WorkStation` eine optionale Schnittstelle:
 
@@ -1321,7 +1321,7 @@ Der Player ruft `interact_b()` nur auf, wenn `supports_interact_b()` true liefer
 
 ---
 
-### 4) CuttingStation
+### 4. CuttingStation
 
 Die `CuttingStation` überschreibt/ergänzt das Standardverhalten durch eine **zeitbasierte Schneidaktion**, die über B gestartet wird. Dabei wird der Player während der Aktion in `State.CUTTING` gesetzt (Bewegung + weitere Interaktionen gesperrt).
 
@@ -1403,7 +1403,7 @@ Damit entsteht ein klarer, wiederholbarer Ablauf:
 
 ---
 
-### 5) DonerStation
+### 5. DonerStation
 
 Die `DonerStation` ist eine Spezialstation mit eigenem Zustandsmodell und zwei zeitbasierten Aktionen. Sie verwaltet aktiv den Garzustand des Spießes und produziert daraus Items (Fleisch).
 
@@ -1503,7 +1503,7 @@ Die B-Interaktion startet einen zeitbasierten „Cut“-Vorgang, der am Ende ein
 
 ---
 
-### 6) IngredientStations (z.B. TomatoStation)
+### 6. IngredientStations (z.B. TomatoStation)
 
 IngredientStations überschreiben die Interaktion, weil sie nicht primär Items „lagern“, sondern die **Ingredients erzeugen**.  
 Die A-Interaktion erzeugt ein neues `IngredientEntity` (Tomate, Gurke, Salat, …) und versucht es dem Player zu geben.
@@ -1699,7 +1699,7 @@ func _update_cutting(delta: float) -> void:
 
 ---
 
-# Spieler (Player) [Salah]
+# Spieler (Player) [Salah, Leon]
 
 > **Issue:** [#60 - Klasse Player erstellen](https://github.com/s6l6m/HSDOENER/issues/60)
 > **Commits:** [`bd3e927`](https://github.com/s6l6m/HSDOENER/commit/bd3e927), [`99e9a70`](https://github.com/s6l6m/HSDOENER/commit/99e9a70)
@@ -1812,7 +1812,7 @@ Der Player besitzt ein generisches Interaktionssystem, das vollständig über **
 
 ---
 
-### 1) Grundprinzip: aktive Station & Input-Delegation
+### 1. Grundprinzip: aktive Station & Input-Delegation
 
 Der Player führt zwei zentrale Datenstrukturen:
 
@@ -1845,7 +1845,7 @@ Die aktive Station (`current_station`) wird so bestimmt, dass Interaktionen kons
 
 ---
 
-### 2) Interaktions-Input: A/B
+### 2. Interaktions-Input: A/B
 
 Die Eingabe wird in `_handle_interactions()` ausgewertet. Der Player führt dabei **keine stationsspezifische Logik** aus, sondern ruft Methoden auf der aktiven Station auf.
 
@@ -1872,7 +1872,7 @@ func _handle_interactions() -> void:
 
 ---
 
-### 3) Player-State als Sperre für Aktionen (FREE/CARRYING vs. CUTTING)
+### 3. Player-State als Sperre für Aktionen (FREE/CARRYING vs. CUTTING)
 
 Der Player besitzt Zustände, die gezielt bestimmte Aktionen sperren. Für das Interaktionssystem ist relevant:
 
@@ -1890,7 +1890,7 @@ Damit können Stationen zeitbasierte Aktionen sauber durchsetzen: Sobald eine St
 
 ---
 
-### 4) Item-Handling: Held Item, Pickup, Drop
+### 4. Item-Handling: Held Item, Pickup, Drop
 
 Der Player kann genau **ein Item gleichzeitig halten**. Dieses wird in `held_item_entity` gespeichert und visuell am `held_item_anchor` über dem Player dargestellt (inkl. Bubble + Bobbing).
 
@@ -1969,7 +1969,7 @@ func drop_item() -> ItemEntity:
 
 ---
 
-### 5) UI-Feedback: Interaktions-Icons abhängig von Station
+### 5. UI-Feedback: Interaktions-Icons abhängig von Station
 
 Der Player blendet Interaktionshinweise ein, sobald `current_station` existiert:
 
