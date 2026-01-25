@@ -1188,6 +1188,39 @@ Modulares Layer-System: Um die verschiedenen Stationen (z. B. Schneidestation, T
 <img width="128" height="128" alt="workstation_up" src="https://github.com/user-attachments/assets/5695656e-d951-4c14-85ba-ecaf7f108bb4"/>
 Dieser Workflow bietet gegenüber traditionellen Methoden erhebliche strategische Vorteile. Zunächst ist dieser Prozess signifikant schneller als das manuelle Pixeln jedes einzelnen Assets von Grund auf, was die Entwicklungszeit drastisch verkürzt. Zudem senkt er die Einstiegshürde für das Projektteam: Er ermöglicht es, hochwertige visuelle Ergebnisse zu erzielen, ohne dass tiefgreifende künstlerische Begabung oder langjährige Erfahrung in der Pixel-Art erforderlich sind. Ein weiterer entscheidender Faktor ist die Rechtssicherheit. Da sämtliche Assets auf Basis eigener KI-Generierungen und anschließender manueller Modifikationen erstellt wurden, entfällt die Gefahr von Urheberrechtsverletzungen, da keine fremden Assets aus dem Internet bezogen werden müssen.
 
+## Ausrichtungslogik (Direction-System) [Leon]
+
+Die Stationen existieren nur **einmal** als Szene und werden im Level je nach Platzierung „ausgerichtet“ (UP/RIGHT/DOWN/LEFT). Die Direction beeinflusst dabei **nur Darstellung & Offsets** (Sprites, Ankerpunkte, Partikel), nicht die eigentliche Interaktionslogik.
+
+Typischer Ablauf:
+- Station besitzt ein `direction`-Enum.
+- Beim Start (oder nach Setzen der Direction) wird eine Update-Methode aufgerufen, die abhängig von der Direction:
+  - Sprites rotiert,
+  - Positions-Offsets setzt (z.B. Content/Effect-Anker),
+  - Partikelrichtung anpasst.
+
+**Beispiel (WorkStation):** Table-Sprite wird mit korrekter Ausrichtung gewählt, Inhalte der Station werden rotiert und versetzt
+
+```gdscript
+func update_direction() -> void:
+	if collisionBoxLarge != null:
+		collisionBoxLarge.disabled = true
+	if collisionBoxSmall != null:
+		collisionBoxSmall.disabled = true
+
+	match direction:
+		Direction.UP:
+			if collisionBoxLarge != null:
+				collisionBoxLarge.disabled = false
+			content.position = Vector2(0, -40)
+			content.rotation_degrees = 0
+			rotatable.rotation_degrees = 0
+			table_sprite.texture = sprite_up
+			interactionArea.position = Vector2(0, -6)
+	     # DOWN / LEFT / RIGHT analog...
+```
+Damit bleibt die Station-Logik identisch, aber die Darstellung passt sich an das Level-Layout an.
+
 ## Visual Effects - Stationen [Salah]
 
 > **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
