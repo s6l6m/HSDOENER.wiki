@@ -1401,6 +1401,106 @@ Damit entsteht ein klarer, wiederholbarer Ablauf:
     
 4.  Ingredient aufnehmen/weiterverwenden
 
+---
+
+### 5) DonerStation
+
+Die `DonerStation` ist eine Spezialstation mit eigenem Zustandsmodell und zwei zeitbasierten Aktionen. Sie verwaltet aktiv den Garzustand des Spießes und produziert daraus Items (Fleisch).
+
+**Zentrale Sonderfälle der DonerStation:**
+- **Zeitbasierte Aktionen**: sowohl Schneiden (B) als auch Reset bei burnt-Zustand (A) laufen über Progress/Timer und locken den Player
+- **Zustandswechsel**: normal - burnt (inkl. abweichender Animation/Modulation/Particles)
+
+---
+
+#### Burn-Progress: Burn-Timer, Burn-Level und Zustandswechsel
+
+Unabhängig von Player-Interaktionen läuft auf der DonerStation ein **Burn-Timer**, der den Garzustand steuert. Solange `timer_running == true`, wird der Timer in `_process(delta)` kontinuierlich aktualisiert.
+
+- `burn_timer` zählt von `burn_time` herunter.
+- Sobald der Timer abläuft (`burn_timer <= 0`), wechselt der Zustand auf **burnt** (`is_burnt = true`).
+- Ab diesem Punkt ändern sich Visuals (Animation, Modulation, Steam-Farbe) und das produzierte Fleisch ist „burnt“
+
+Im Code ist dieser Ablauf als separater Update-Schritt neben dem Cutting implementiert:
+
+```gdscript
+func _process(delta: float) -> void:
+	_update_burn(delta)
+	_update_cutting(delta)
+```
+Das Burn-Update folgt dem Prinzip:
+
+-   Wenn der Timer läuft: `burn_timer -= delta`
+    
+-   Wenn der Timer abläuft: `is_burnt = true`
+    
+Dadurch entsteht ein klarer Zustandsautomat:
+
+-   **normal** (`is_burnt == false`): Timer läuft, „guter“ Zustand
+    
+-   **burnt** (`is_burnt == true`): penalty state; Reset wird notwendig
+    
+Die A-Interaktion kann den Burn-Timer **zurücksetzen**, bevor der Zustand kippt. Sobald der Spieß aber burnt ist, ist ein zeitbasierter Reset nötig (siehe nächster Abschnitt).
+
+---
+
+#### A-Aktion: Reset / Zustandsbehandlung (normal vs. burnt)
+
+Mit der A-Interaktion lässt sich der Dönerspieß drehen:
+
+-   **Wenn der Spieß nicht verbrannt ist**:  
+    Die Aktion dient als „Refresh“ des Burn-Timers (Timer wird sofort zurückgesetzt und der Zustand bleibt normal).
+    
+-   **Wenn der Spieß verbrannt ist**:  
+    Dann startet ein **zeitbasierter Reset-Vorgang**, der den Player in `Player.State.CUTTING` setzt. Während dieses Resets sind Bewegung und weitere Interaktionen blockiert (analog zur Schneidestation), bis der Reset abgeschlossen ist.
+    
+
+Typisches Pattern (vereinfacht):
+
+-   Guard: kein Start, wenn gerade `cutting` oder `resetting_burn` aktiv ist oder Player nicht frei ist
+    
+-   Start: `resetting_burn = true`, Progress auf 0, Player locken
+    
+-   Update: Progress steigt pro Frame
+    
+-   Finish: Burn-Status zurücksetzen, Player wieder freigeben, Visuals aktualisieren
+    
+
+```gdscript
+func interact(player: Player) -> void:
+	if resetting_burn or cutting or not player.can_move():
+		return
+	
+	# If not burnt, reset immediately
+	if not is_burnt:
+		burn_timer = burn_time
+		timer_running = true
+		AudioPlayerManager.play(AudioPlayerManager.AudioID.PLAYER_PUT)
+		return
+	
+	# If burnt, require reset duration (penalty)
+	resetting_burn = true
+	resetting_burn_progress = 0.0
+	_player_cutting = player
+	player.set_state(Player.State.CUTTING)
+```
+
+---
+
+#### B-Aktion: Fleisch schneiden (Produktion)
+
+Die B-Interaktion startet einen zeitbasierten „Cut“-Vorgang, der am Ende ein Fleisch-Ingredient ausgibt. Der Ablauf ist strukturell sehr ähnlich zur Schneid-Mechanik der `CuttingStation` (Progress + Player-Lock), unterscheidet sich aber in zwei wichtigen Punkten:
+
+1.  **Gating vor Start:**  
+    Die Station prüft vorab, ob der Player überhaupt Fleisch annehmen darf:
+    
+    -   Player hält **kein Item**, oder
+        
+    -   Player hält einen **Döner mit Brot** (Spezialfall: Fleisch kann dann direkt „verwaltet“ werden, ohne dass ein anderes Item verdrängt wird).
+        
+2.  **Ergebnis ist ein neues Item (Produktion):**  
+    Nach Abschluss wird **ein neues IngredientEntity** erzeugt (Fleisch oder ggf. verbranntes Fleisch, abhängig vom Zustand) und dem Player direkt übergeben.
+
 ## Visual Effects - Stationen [Salah]
 
 > **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
