@@ -92,7 +92,7 @@ Falls nötig kann dieser State unter `Einstellungen/Spiel/Spiel zurücksetzen` z
 **3. [LevelState](https://github.com/s6l6m/HSDOENER/blob/main/scripts/level_state.gd)**:
 Der `LevelState` ist spezifisch für die aktuelle Spielinstanz (die aktive Szene/Level) zuständig. Hier können z.B. `Coins`, `tutorials_read` Parameter gesetzt werden. Dieser State wird bei jedem Starten der Level mit `reset_level()`-Methode zurückgesetzt. Unter reset kann man beliebige Variablen zurücksetzen.
 
-# Level-Architektur & Abstraktion
+# Level-Architektur & Abstraktion [Salam]
 Um die Erstellung neuer Inhalte einheitlich und fehlerfrei zu gestalten, basiert jedes Level auf einer abstrakten [Basis-Szene.](https://github.com/s6l6m/HSDOENER/blob/main/scenes/game_scene/levels/common/level.tscn) Diese Architektur nutzt ein **Manager-basiertes Node-System**, um Zuständigkeiten der Game-Login klar zu trennen. Alle Maps erben von einer zentralen Basis-Szene. Dies garantiert, dass grundlegende Funktionen sofort verfügbar sind:
 - **UI-Layer:** Ein integrierter `CanvasLayer` verwaltet alle In-Game-Widgets (Time, Coins und Bestellungen) einheitlich.
 - **Modularität:** Spielelemente wie Arbeitsstationen oder Spieler werden als Kinder dieser Szene hinzugefügt und werden dann von den Managern verwaltet.
