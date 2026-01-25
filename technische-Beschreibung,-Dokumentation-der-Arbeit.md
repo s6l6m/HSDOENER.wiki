@@ -1252,6 +1252,72 @@ func _on_interaction_area_body_exited(body: Node2D) -> void:
         player_exited_station.emit(body, self)
 ```
 
+---
+
+### 2) Primäre Interaktionslogik (WorkStation): Ablegen, Aufnehmen, Kombinieren
+
+Die Basisklasse `WorkStation` stellt eine **Default-Interaktion** über `interact(player)` bereit (Item ablegen/aufnehmen sowie Ingredient-Döner-Kombination).  
+Diese Logik ist der „Fallback“, wird aber in vielen Stationen erweitert oder überschrieben (siehe unten).
+
+**Kernausschnitt der Standardlogik:**
+
+```gdscript
+func interact(player: Player):
+    var held := player.get_held_item()
+
+    # 1. Fall: Station + Player haben beide etwas - Kombinationslogik
+    if stored_item != null and held != null:
+        if stored_item is DonerEntity and held is IngredientEntity:
+            if (stored_item as DonerEntity).add_ingredient(held as IngredientEntity):
+                player.drop_item()
+                update_visual()
+            return
+
+        if held is DonerEntity and stored_item is IngredientEntity:
+            if (held as DonerEntity).add_ingredient(stored_item as IngredientEntity):
+                stored_item = null
+                update_visual()
+            return
+
+    # 2. Fall: Station hat Item - Player nimmt auf
+    if stored_item != null:
+        if player.pick_up_item(stored_item):
+            stored_item = null
+            update_visual()
+        return
+
+    # 3. Fall: Player hat Item - Player gibt ab
+    if held != null:
+        stored_item = player.drop_item()
+        if stored_item:
+            stored_item.attach_to(content)
+        update_visual()
+```
+
+**Wichtig:** Unterklassen nutzen dieses Verhalten oft als Basis, ersetzen es aber dort, wo eine Station eigene Regeln hat (z.B. Schneiden, Spawn, Reset, Progress).
+
+---
+
+### 3) Sekundäre Interaktionslogik (WorkStation): Stationsspezifische Aktionen
+
+Für eine zweite Aktion (B-Taste) definiert `WorkStation` eine optionale Schnittstelle:
+
+```gdscript
+func interact_b(_player: Player):
+    print("Nothing to do")
+
+func supports_interact_b() -> bool:
+    return false
+```
+
+Unterklassen, die eine B-Aktion anbieten, überschreiben typischerweise:
+
+-   `supports_interact_b() -> true`
+    
+-   `interact_b(player)` (z.B. Schneiden starten, Produktion starten, Reset starten)
+    
+
+Der Player ruft `interact_b()` nur auf, wenn `supports_interact_b()` true liefert.
 
 ## Visual Effects - Stationen [Salah]
 
