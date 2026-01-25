@@ -1925,7 +1925,7 @@ func pick_up_item(item: ItemEntity) -> bool:
 	return false
 ```
 
-### b) Sonderfall: Automatisches Zutaten-Kombinieren [Leonard]
+#### b) Sonderfall: Automatisches Zutaten-Kombinieren [Leonard]
 
 Wenn der Spieler bereits einen Döner hält und eine Zutat aufnimmt, wird diese automatisch zum Döner hinzugefügt:
 
