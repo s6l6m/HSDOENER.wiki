@@ -1221,6 +1221,38 @@ func update_direction() -> void:
 ```
 Damit bleibt die Station-Logik identisch, aber die Darstellung passt sich an das Level-Layout an.
 
+## Player-Interaktion mit Stationen [Leon]
+
+Die Interaktion zwischen Player und Stationen ist **stationsgetrieben**: Der Player delegiert Eingaben an die aktuell aktive Station.  
+Wichtig: Die Basisklasse `WorkStation` definiert eine **Standard-Schnittstelle**, aber **viele Unterklassen überschreiben** `interact()` und/oder `interact_b()` teilweise oder vollständig. 
+
+---
+
+### 1) Interaktionsbereich & Stations-Erkennung
+
+Jede Station besitzt eine `InteractionArea` (`Area2D`), die den effektiven Interaktionsradius definiert. Betritt oder verlässt ein Player diesen Bereich, sendet die Station entsprechende Signale.
+
+- `player_entered_station(player, station)`
+- `player_exited_station(player, station)`
+
+Der Player hört auf diese Signale und verwaltet intern:
+- eine Liste aller Stationen in Reichweite (`stations_in_range`)
+- eine aktuell aktive Station (`current_station`)
+
+Stationen registrieren sich zusätzlich in der Gruppe `"stations"`, sodass der Player beim Initialisieren alle vorhandenen Stationen automatisch verbinden kann.  
+Die Erkennung basiert ausschließlich auf Nähe, nicht auf Blickrichtung oder Bewegung.
+
+```gdscript
+func _on_interaction_area_body_entered(body: Node2D) -> void:
+    if body.is_in_group("players"):
+        player_entered_station.emit(body, self)
+
+func _on_interaction_area_body_exited(body: Node2D) -> void:
+    if body.is_in_group("players"):
+        player_exited_station.emit(body, self)
+```
+
+
 ## Visual Effects - Stationen [Salah]
 
 > **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
