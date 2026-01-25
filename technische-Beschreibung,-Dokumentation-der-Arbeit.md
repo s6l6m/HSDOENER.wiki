@@ -1501,6 +1501,33 @@ Die B-Interaktion startet einen zeitbasierten „Cut“-Vorgang, der am Ende ein
 2.  **Ergebnis ist ein neues Item (Produktion):**  
     Nach Abschluss wird **ein neues IngredientEntity** erzeugt (Fleisch oder ggf. verbranntes Fleisch, abhängig vom Zustand) und dem Player direkt übergeben.
 
+---
+
+### 6) IngredientStations (z.B. TomatoStation)
+
+IngredientStations überschreiben die Interaktion, weil sie nicht primär Items „lagern“, sondern die **Ingredients erzeugen**.  
+Die A-Interaktion erzeugt ein neues `IngredientEntity` (Tomate, Gurke, Salat, …) und versucht es dem Player zu geben.
+
+Hierbei wird darauf geachtet, dass bestimmte Ingredients noch in der `CuttingStation` "prepared" werden müssen, bevor man Sie einem Döner hinzufügen kann:
+
+```gdscript
+var held := player.get_held_item()
+
+if held is DonerEntity and tomato_resource.cut_icon != null and not tomato_resource.is_prepared:
+    print("Tomate muss erst geschnitten werden.")
+    return
+```
+
+**Typischer Ausgabe-Ablauf:**
+
+-   IngredientEntity instantiieren
+    
+-   Position/Attach setzen
+    
+-   Übergabe via `player.pick_up_item(entity)` versuchen
+    
+-   Falls Player voll: liegen lassen
+
 ## Visual Effects - Stationen [Salah]
 
 > **Issues:** [#112](https://github.com/s6l6m/HSDOENER/issues/112), [#111](https://github.com/s6l6m/HSDOENER/issues/111), [#83](https://github.com/s6l6m/HSDOENER/issues/83)
