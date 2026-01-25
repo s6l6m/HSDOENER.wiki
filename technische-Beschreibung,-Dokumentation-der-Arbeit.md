@@ -44,14 +44,14 @@ Folgende *Auto-loads* sind aus dem Framework eingebunden:
 - **SceneLoader**: Ermöglicht effiziente und schnelle Szenenübergänge.
 - **ProjectMusicController**: Ein globaler Audioplayer für die Hintergrundmusik.
 - **ProjectUISoundController**: Verknüpft Sounds zentral mit UI-Events (z. B. Button-Klicks).
-<img width="794" height="298" alt="Autoloads" src="https://github.com/user-attachments/assets/a220865b-ae06-4d73-9ac2-e688334fe7b0" />
+<img width="794" height="auto" alt="Autoloads" src="https://github.com/user-attachments/assets/a220865b-ae06-4d73-9ac2-e688334fe7b0" />
 
 # UI-Theme [Salam]
 Ein zentraler Aspekt der UI ist eine konsistente visuelle Darstellung. Im Projekt wurde eine globale Theme-Resource [[`main.tres`](https://github.com/s6l6m/HSDOENER/blob/main/resources/themes/main.tres)] erstellt. Dies bietet viele Vorteile in Godot:
 1. **Konsistenz**: Alle UI-Komponenten im Projekt in jeder Szene benutzen automatisch demselben Design.
 2. **Wartbarkeit**: Änderungen am Design müssen nur an einer Stelle vorgenommen werden und werden automatisch im gesamten Projekt übernommen.
 3. **Skalierbar**: Neue UI-Komponenten und Varianten werden für zukünftige Features einfacher integriert.
-<img width="1163" height="438" alt="Theme" src="https://github.com/user-attachments/assets/449230a5-f2bb-421c-a166-3933295ed01c" />
+<img width="1163" height="auto" alt="Theme" src="https://github.com/user-attachments/assets/449230a5-f2bb-421c-a166-3933295ed01c" />
 
 Das UI-Design orientiert sich maßgeblich an der Ästhetik von ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Ziel war eine intuitive und spielerische Benutzerführung.
 - **Stil**: Menüs und Panels sind im **Papierformat** gestaltet, um eine organische und haptische Optik zu erzeugen.
@@ -64,7 +64,7 @@ Das Audiosystem ist modular aufgebaut und trennt strikt zwischen globalen UI-Sou
 In [`default_bus_layout.tres`](https://github.com/s6l6m/HSDOENER/blob/main/default_bus_layout.tres) werden dedizierte Audio-Busse definiert, um die Lautstärke von Musik und Effekten unabhängig zu regeln:
 - **Music Bus:** Gesteuert durch den `ProjectMusicController`
 - **SFX Bus:** Verwendet für alle Soundeffekte, inklusive UI-Interaktionen via `ProjectUISoundController`.
-<img width="447" height="397" alt="Audio Lanes" src="https://github.com/user-attachments/assets/cbeba12f-171c-4700-839f-31cd3b20550c" />
+<img width="447" height="auto" alt="Audio Lanes" src="https://github.com/user-attachments/assets/cbeba12f-171c-4700-839f-31cd3b20550c" />
 
 
 Für das In-Game Audio-Effekten wurde ein spezialisierter [`AudioPlayerManager`](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/audio_player_manager.tscn) entwickelt. Im Gegensatz zu den globalen Autoloads wird dieser nur innerhalb der Spielszenen instanziiert. Dabei ist folgendes wichtig:
@@ -106,19 +106,33 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 5. **ScoringManager:** Wertet abgegebene Bestellungen aus.
 6. **TutorialManager:** Steuert die Darstellung von Tutorials. Er prüft über den `LevelState`, ob Tutorials bereits gelesen wurden, und spielt diese sequenziell ab.
 7. **GameManager (Zentrale Instanz):** Dient als "Mediator". Er verknüpft die Signale aller Manager mit den entsprechenden UI-Elementen und koordiniert den Gesamtzustand des Levels.
-<img width="369" height="419" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
+<img width="369" height="auto" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
 
 # In-Game UI-Widgets [Salam]
 Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisch auf den Spielverlauf reagieren und dem Spieler Feedback geben. Hier ebenfalls als Inspiration aus ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Insgesamt gibt es drei Widgets:
 1. **TimerWidget:** Visualisiert die verbleibende Level-Zeit. Wenn die Zeit unter dem Wert `time_left_warning` sinkt, so pulst es mit der Farbe Rot.
-<img width="189" height="88" alt="time widget" src="https://github.com/user-attachments/assets/cb12043c-528e-488a-936f-255f28bf3890" />
+<img width="189" height="auto" alt="time widget" src="https://github.com/user-attachments/assets/cb12043c-528e-488a-936f-255f28bf3890" />
 
 2. **CoinsWidget:** Zeigt den aktuellen Stand von Coins des Spielers an. Bei Einnahmen pulsiert das Widget **grün**. Bei Abzügen (Strafen) oder fehlgeschlagenen Aktionen reagiert es mit einem **roten Pulsieren**. Das Ziel des Levels steht ebenfalls drauf.
-<img width="124" height="110" alt="coins widget" src="https://github.com/user-attachments/assets/caf49ec4-7d70-448e-be8a-a0efb031925f" />
+<img width="124" height="auto" alt="coins widget" src="https://github.com/user-attachments/assets/caf49ec4-7d70-448e-be8a-a0efb031925f" />
 
 3. **OrderWidget:** Das zentrale Element für das Gameplay, welches eine spezifische Bestellung repräsentiert. Das Ziel-Produkt sowie die dafür benötigten Zutaten werden hier angezeigt. Ebenfalls wird die übrige Zeit für die Bestellung in einer Progressbar dargestellt. Die maximal erreichbaren Coins bei einer perfekten Abgabe sind direkt auf der Karte sichtbar. Um die Übersicht zu behalten, wird die Hintergrundfarbe der Karte mit der **individuellen Farbe des Kunden** synchronisiert. Dies ermöglicht eine schnelle Zuordnung zwischen Bestellung und Kunden.
 
-<img width="869" height="215" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
+<img width="869" height="auto" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
+
+# Level-Auswahl & Schwierigkeitsgrad [Salam]
+Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState**:
+-   **Level-Selektion:** Der Spieler wählt in einem dedizierten Menü das gewünschte Szenario aus. Die entsprechende Level-ID wird im `GameState` hinterlegt, damit der `SceneLoader` beim Start die korrekte Map lädt
+-   **Schwierigkeitsgrade:** Es können verschiedene Stufen (z. B. Leicht, Mittel, Schwer) gewählt werden. Diese Auswahl beeinflusst globale Parameter wie:
+    -   Die verfügbare **Gesamtzeit** im `TimeManager`.
+    -   Die **Toleranzgrenzen** bei der Bewertung durch den `ScoringManager`.
+    -   Die **Frequenz** der Bestellungen im `OrderManager`.
+<img width="1916" height="auto" alt="Screenshot From 2026-01-25 21-48-54" src="https://github.com/user-attachments/assets/d30c1229-d9b6-4728-86b6-35c508fb4e30" />
+
+# Kamera-Tracking [Leonard, Salam]
+Hier wurde [ein Skript](https://github.com/s6l6m/HSDOENER/blob/main/scripts/camera_movement.gd) zum Kamera hinzugefügt, womit die Kamera ihre Position dynamisch basierend auf den Spielern:
+-   **Spieler-Array:** Das Skript verwaltet ein Array, in dem die Referenzen beider Spieler-Nodes hinterlegt sind.
+-   **Mittelpunkt-Berechnung:** Die Kamera ermittelt in jedem Frame (`_physics_process`) den geometrischen Mittelpunkt zwischen beiden Spielern. Dies stellt sicher, dass beide Charaktere stets gleichmäßig im Bild zentriert sind.
 
 
 # Kunden, Warteschlange & Theke [Leonard]
