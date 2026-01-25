@@ -2,6 +2,125 @@
 Dieses Wiki dient als zentrale technische Dokumentation für unser Projekt. Es dokumentiert nicht nur den finalen Stand der Entwicklung, sondern beleuchtet primär den Entstehungsprozess der einzelnen Systemkomponenten. Jedes Teammitglied gibt hier detaillierte Einblicke in die technische Umsetzung seiner Verantwortungsbereiche. Es ist jeder Abschnitt mit dem Namen des entsprechenden Verfassers gekennzeichnet.
 
 
+# GitHub Repository [Salam]
+Um eine einheitliche und saubere Entwicklungsumgebung zu gewährleisten und die Qualität währen des gesamten Projektverlaufs sicherzustellen, wurde folgendes in der Repository implementiert:
+- **Branch Protection ([Main Branch](https://github.com/s6l6m/HSDOENER/tree/main))**: Der Main-Branch wurde durch Regeln gesichert. Änderungen bzw. Commits können nicht direkt gepusht werden, sondern erfordern zwingend einen Pull Request.
+- **Issue Management**: Falls nötig stellt der Einsatz von [Issue Template](https://github.com/s6l6m/HSDOENER/blob/main/.github/ISSUE_TEMPLATE/allgemein.md) stellt sicher, dass Issues/Tickets für die Abarbeitung strukturiert und nachvollziehbar sind.
+Beispiel Issue:
+	```
+	Beschreibung:  
+	CI Pipeline hinzufügen, um Builds in main nach Pull Requests zu erstellen.  
+	Aufgaben:
+	-   CI Pipeline erstellen
+	-   Soll nur in main getriggert werden.
+	Done-Wenn:  
+	CI Pipeline funktioniert und ein Build getestet werden kann.
+	```
+- **Project Board**: Ein Project Board in GitHub dient als Tool, um den Status der Entwicklung für alle Mitglieder transparent zu machen und vereinfacht die Zuweisung von Issues/Tasks.
+- **GitHub Actions**: Um Fehler beim Export und Builds zu vermeiden und Plattformkompatiblität zu garantieren, wurden zwei Actions im Projekt erstellt:
+	- [**Workflow 1 (*Pull Requests*)**](https://github.com/s6l6m/HSDOENER/blob/main/.github/workflows/test_build.yml):  Automatisierter Export-Versuch für alle Zielplattformen (Windows, Mac und Linux)
+	- [**Workflow 2 (*Continuous Deployment*)**](https://github.com/s6l6m/HSDOENER/blob/main/.github/workflows/build.yml): Kompilierung des Projekts in Main-Branch und automatischer Upload der ausführbaren Dateien (Build Artifacts).
+# Merge-Management [Salam]
+Als **Merge Master** wurde der Integrationsprozess in den `main`-Branch gesteuert:
+- **Conflict Resolution:** Manuelle Auflösung von Merge-Konflikten.
+- **Pull Request Reviews:** Kontrolle der Code-Beiträge vor dem Merge, um die Einhaltung der Projektstandards sicherzustellen.
+- **Code-Refactoring:** Bereinigung redundanter Logik und Optimierung der Skriptstruktur.
+- **Einbindung:** Sicherstellung, dass neu hinzugefügte Elemente korrekt mit den bestehenden Komponenten einwandfrei funktionieren.
+# Projekt-Architektur [Salam]
+Im Projekt wurde ein etabliertes Plugin/Framework ([**Godot-Game-Template [MIT]**](https://github.com/Maaack/Godot-Game-Template)) verwendet. Die Entscheidung für dieses Template basiert auf folgenden strategischen Überlegungen:
+- **Best Practices**: Das Plugin/Framework erzwingt eine saubere Trennung zwischen Login und UI, was den Lernprozess beschleunigt und auf best-practices ausrichtet.
+- **Modularität**: Es ermöglicht eine modulate Entwicklung, bei der Kernkomponenten des Spiels unabhängig von Menüsystem programmiert werden kann.
+- **Konfigurierbarkeit**: Man kann alle Teile des Frameworks konfigurieren und für eigene Bedürfnisse einstellen.
+
+Durch die Integration des Frameworks wurden folgende Teile implementiert und für das Projekt angepasst:
+- **Menüsysteme**: Ein Hauptmenü, Optionsmenü(Einstellungen) sowie ein Pause-Menü.
+- **Globaler Scene-Loader**: Ein Mechanismus für den Übergang zwischen Szenen, der die erstellten Levels schnell und effizient laden kann.
+- **Einstellungen**: Ein persistentes System zum Speichern und Laden von States und Benutzereinstellungen.
+- **Globaler UI-Audio-player**: Eine Komponente, die fürs abspielen von Sounds bei Interaktionen mit UI. 
+
+Im Projekt wurden *[`Singletons (Autoload)`](https://docs.godotengine.org/en/latest/tutorials/scripting/singletons_autoload.html)* genutzt, um globale Manager-Klassen zu erstellen. Diese sind projektweit verfügbar und ermöglichen eine saubere Kommunikation zwischen Szenen, ohne Abhängigkeiten hart zu verdrahten.
+Folgende *Auto-loads* sind aus dem Framework eingebunden:
+- **AppConfig**: Verwaltet zentrale Projekteinstellungen und persistente Daten.
+- **SceneLoader**: Ermöglicht effiziente und schnelle Szenenübergänge.
+- **ProjectMusicController**: Ein globaler Audioplayer für die Hintergrundmusik.
+- **ProjectUISoundController**: Verknüpft Sounds zentral mit UI-Events (z. B. Button-Klicks).
+<img width="794" height="298" alt="Autoloads" src="https://github.com/user-attachments/assets/a220865b-ae06-4d73-9ac2-e688334fe7b0" />
+
+# UI-Theme [Salam]
+Ein zentraler Aspekt der UI ist eine konsistente visuelle Darstellung. Im Projekt wurde eine globale Theme-Resource [[`main.tres`](https://github.com/s6l6m/HSDOENER/blob/main/resources/themes/main.tres)] erstellt. Dies bietet viele Vorteile in Godot:
+1. **Konsistenz**: Alle UI-Komponenten im Projekt in jeder Szene benutzen automatisch demselben Design.
+2. **Wartbarkeit**: Änderungen am Design müssen nur an einer Stelle vorgenommen werden und werden automatisch im gesamten Projekt übernommen.
+3. **Skalierbar**: Neue UI-Komponenten und Varianten werden für zukünftige Features einfacher integriert.
+<img width="1163" height="438" alt="Theme" src="https://github.com/user-attachments/assets/449230a5-f2bb-421c-a166-3933295ed01c" />
+
+Das UI-Design orientiert sich maßgeblich an der Ästhetik von ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Ziel war eine intuitive und spielerische Benutzerführung.
+- **Stil**: Menüs und Panels sind im **Papierformat** gestaltet, um eine organische und haptische Optik zu erzeugen.
+- **Farbgebung**: Die Farben wurden für eine klare visuelle Hierarchie und intuitive Bedienbarkeit optimiert.
+<img width="1915" height="auto" alt="Main Menu" src="https://github.com/user-attachments/assets/57ccd03c-db87-4aa0-8216-df2a378ba702" />
+
+
+# Audio [Salam]
+Das Audiosystem ist modular aufgebaut und trennt strikt zwischen globalen UI-Sounds und dynamischen In-Game Effekten.
+In [`default_bus_layout.tres`](https://github.com/s6l6m/HSDOENER/blob/main/default_bus_layout.tres) werden dedizierte Audio-Busse definiert, um die Lautstärke von Musik und Effekten unabhängig zu regeln:
+- **Music Bus:** Gesteuert durch den `ProjectMusicController`
+- **SFX Bus:** Verwendet für alle Soundeffekte, inklusive UI-Interaktionen via `ProjectUISoundController`.
+<img width="447" height="397" alt="Audio Lanes" src="https://github.com/user-attachments/assets/cbeba12f-171c-4700-839f-31cd3b20550c" />
+
+
+Für das In-Game Audio-Effekten wurde ein spezialisierter [`AudioPlayerManager`](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/audio_player_manager.tscn) entwickelt. Im Gegensatz zu den globalen Autoloads wird dieser nur innerhalb der Spielszenen instanziiert. Dabei ist folgendes wichtig:
+- **[AudioCue](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/AudioCue.gd):** Eine eigene Ressourcen-Klasse, die Parameter wie `Lautstärke`,  `loop`, `unpausable` und den AudioStream bündelt. 
+<img width="509" height="235" alt="AudioCue example" src="https://github.com/user-attachments/assets/6da93041-2984-4346-b131-c8a25c0b528a" />
+- **Statische Instanz:** Der Manager nutzt ein **Singleton-Pattern** via `static var _instance`, das im `_ready`-Lifecycle zugewiesen wird. Dies ermöglicht einen einfachen Zugriff ohne die Notwendigkeit eines permanenten Autoloads.
+- **Enum-basierte Steuerung:** Sounds werden über eine `AudioID` (Enum) aufgerufen. Dies verhindert Tippfehler bei Dateipfaden und macht den Code wartungsfreundlicher:
+`AudioPlayerManager.play(AudioPlayerManager.AudioID.PLAYER_MOVE)` Beim Aufruf generiert der Manager automatisch einen `AudioStreamPlayer` und gibt diesen zurück. Einmalige Sounds werden nach dem Abspielen automatisch aus dem Speicher entfernt (`queue_free`). Loop-Sounds bleiben aktiv, bis sie explizit über ihre Referenz gestoppt werden `AudioPlayerManager.stop(audio_player_instance)`.
+# State Management [Salam]
+Im Projekt wird ein mehrstufiger State-Management-System verwendet:
+
+**1. [PlayerConfig](https://github.com/s6l6m/HSDOENER/blob/main/addons/maaacks_game_template/base/nodes/config/player_config.gd)/[AppConfig](https://github.com/s6l6m/HSDOENER/blob/main/addons/maaacks_game_template/base/nodes/config/app_settings.gd)**:
+Der Autoload `AppConfig` sorgt dafür, dass der globale `GameState` und `AppConfig` geladen bzw. erstellt werden. Die Klasse `AppConfig` steuert alle Einstellungen im Projekt (*Video, Audio und Input*). Die Klasse `PlayerConfig` dient als getter und setter für AppConfig und persistiert die aktuelle Konfiguration mit einer [`ConfigFile`](https://docs.godotengine.org/en/stable/classes/class_configfile.html) unter  `"user://player_config.cfg"`.
+
+**2. [GameState](https://github.com/s6l6m/HSDOENER/blob/main/scripts/game_state.gd)**:
+Der globale `GameState` fungiert als übergeordnete Instanz (Singleton) und speichert persistente Daten, die über einzelne Level hinaus Bestand haben. Es dient zur Verwaltung von globalen Variablen wie z.B. `Coins`, Statistiken und Benutzerpräferenzen gespeichert. Der `GameState` wird unter `"user://global_state.tres"` persistiert und kann überall in Game mit dem Aufruf `GameState.get_or_create_state()` geladen werden. Bei Änderungen der Variablen soll immer `GlobalState.save()` aufgerufen werden, damit die Änderungen auf der Festplatte persistiert werden. Ein Beispiel:
+
+    var game_state := GameState.get_or_create_state()
+	game_state.total_games_played += 1
+	GlobalState.save()
+
+Falls nötig kann dieser State unter `Einstellungen/Spiel/Spiel zurücksetzen` zurückgesetzt werden. Dabei wird die `reset()`-Methode unter `GameState` aufgerufen.
+
+**3. [LevelState](https://github.com/s6l6m/HSDOENER/blob/main/scripts/level_state.gd)**:
+Der `LevelState` ist spezifisch für die aktuelle Spielinstanz (die aktive Szene/Level) zuständig. Hier können z.B. `Coins`, `tutorials_read` Parameter gesetzt werden. Dieser State wird bei jedem Starten der Level mit `reset_level()`-Methode zurückgesetzt. Unter reset kann man beliebige Variablen zurücksetzen.
+
+# Level-Architektur & Abstraktion
+Um die Erstellung neuer Inhalte einheitlich und fehlerfrei zu gestalten, basiert jedes Level auf einer abstrakten [Basis-Szene.](https://github.com/s6l6m/HSDOENER/blob/main/scenes/game_scene/levels/common/level.tscn) Diese Architektur nutzt ein **Manager-basiertes Node-System**, um Zuständigkeiten der Game-Login klar zu trennen. Alle Maps erben von einer zentralen Basis-Szene. Dies garantiert, dass grundlegende Funktionen sofort verfügbar sind:
+- **UI-Layer:** Ein integrierter `CanvasLayer` verwaltet alle In-Game-Widgets (Time, Coins und Bestellungen) einheitlich.
+- **Modularität:** Spielelemente wie Arbeitsstationen oder Spieler werden als Kinder dieser Szene hinzugefügt und werden dann von den Managern verwaltet.
+
+Der Hauptknoten `Level` erbt von der Klasse [`Level`](https://github.com/s6l6m/HSDOENER/blob/main/scenes/game_scene/levels/common/level.gd). Diese Klasse lädt der `LevelState` und setzt diese zurück. Die Klasse sorgt für die Verwaltung des aktuellen Levels, ob der Gewinn-Bedingung erfüllt ist und setzt die passende Statistik im `GameState`. Beim Gewinn wird ein signal `level_won.emit()` oder beim Verlust `level_lost.emit()` getriggert. Dabei wird ein Popup angezeigt mit "Gewonnen" bzw. "Verloren". Wenn der Knoten `Level` eine nächste Szene/Map zugewiesen hat, so lädt er die nächste Szene, sonst wird das Spiel beendet.
+
+Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielfluss:
+1. **AudioPlayerManager:** Steuert die Wiedergabe der positionsabhängigen `SFX`-Effekte innerhalb des Levels.
+2. **TimeManager:** Verwaltet die Level-Zeit und Zeit-Statistiken. Die Zeit wird bei der Generierung von Bestellungen vom `OrderManager` festgelegt, damit später bei der Bewertung geguckt wird, wieviel die Zeitkriterium bestraft werden soll wenn man spät eine Bestellungen abgibt.
+3. **OrderManager:** Generiert dynamisch Bestellungen und weist diese dem Kunden zu.
+4. **CustomerManager:** Verantwortlich für das Spawnen der Kunden-NPCs und die Verwaltung der Warteschlangen-Logik.
+5. **ScoringManager:** Wertet abgegebene Bestellungen aus.
+6. **TutorialManager:** Steuert die Darstellung von Tutorials. Er prüft über den `LevelState`, ob Tutorials bereits gelesen wurden, und spielt diese sequenziell ab.
+7. **GameManager (Zentrale Instanz):** Dient als "Mediator". Er verknüpft die Signale aller Manager mit den entsprechenden UI-Elementen und koordiniert den Gesamtzustand des Levels.
+<img width="369" height="419" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
+
+# In-Game UI-Widgets [Salam]
+Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisch auf den Spielverlauf reagieren und dem Spieler Feedback geben. Hier ebenfalls als Inspiration aus ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Insgesamt gibt es drei Widgets:
+1. **TimerWidget:** Visualisiert die verbleibende Level-Zeit. Wenn die Zeit unter dem Wert `time_left_warning` sinkt, so pulst es mit der Farbe Rot.
+<img width="189" height="88" alt="time widget" src="https://github.com/user-attachments/assets/cb12043c-528e-488a-936f-255f28bf3890" />
+
+2. **CoinsWidget:** Zeigt den aktuellen Stand von Coins des Spielers an. Bei Einnahmen pulsiert das Widget **grün**. Bei Abzügen (Strafen) oder fehlgeschlagenen Aktionen reagiert es mit einem **roten Pulsieren**. Das Ziel des Levels steht ebenfalls drauf.
+<img width="124" height="110" alt="coins widget" src="https://github.com/user-attachments/assets/caf49ec4-7d70-448e-be8a-a0efb031925f" />
+
+3. **OrderWidget:** Das zentrale Element für das Gameplay, welches eine spezifische Bestellung repräsentiert. Das Ziel-Produkt sowie die dafür benötigten Zutaten werden hier angezeigt. Ebenfalls wird die übrige Zeit für die Bestellung in einer Progressbar dargestellt. Die maximal erreichbaren Coins bei einer perfekten Abgabe sind direkt auf der Karte sichtbar. Um die Übersicht zu behalten, wird die Hintergrundfarbe der Karte mit der **individuellen Farbe des Kunden** synchronisiert. Dies ermöglicht eine schnelle Zuordnung zwischen Bestellung und Kunden.
+
+<img width="869" height="215" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
+
+
 # Kunden, Warteschlange & Theke [Leonard]
 
   
