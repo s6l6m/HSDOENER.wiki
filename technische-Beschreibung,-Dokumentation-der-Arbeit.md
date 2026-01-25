@@ -1026,35 +1026,6 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 
 ---
 
-# Frühe Order/NPC Implementierung [Salah]
-
-Im November 2025 wurde die erste Version des Bestellungssystems implementiert, die später von Leonard erweitert wurde. Diese frühe Arbeit legte den Grundstein für das ausgereiftere System.
-
-## Order Queue System [Salah]
-
-Die grundlegende Warteschlangen-Logik für Bestellungen wurde implementiert:
-- Bestellungen werden in einer Queue verwaltet
-- Kunden werden der Reihe nach bedient
-- System zur Validierung von korrekten/falschen Bestellungen
-
-## Serve Correct/Wrong Logik [Salah]
-
-Ein System zur Überprüfung, ob eine Bestellung korrekt erfüllt wurde:
-- Vergleich der gelieferten Zutaten mit den bestellten
-- Feedback an den Spieler (richtig/falsch)
-- Grundlage für das spätere Bewertungssystem
-
-## Logik-Trennung [Salah]
-
-Die Spiellogik wurde in separate Manager-Klassen aufgeteilt:
-- **Bessere Code-Organisation**: Jeder Manager hat eine klare Verantwortung
-- **Unabhängige Weiterentwicklung**: Teams können parallel an verschiedenen Systemen arbeiten
-- **Grundlage für GameManager**: Die spätere zentrale Spielsteuerung baut auf dieser Trennung auf
-
-Diese frühe Architekturentscheidung ermöglichte die modulare Struktur des finalen Spiels mit separaten Managern für Zeit, Bestellungen, Kunden und Bewertung.
-
----
-
 # Level-Management
 # Game Loop
 
