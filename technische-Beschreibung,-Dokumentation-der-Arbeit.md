@@ -109,6 +109,90 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 7. **GameManager (Zentrale Instanz):** Dient als "Mediator". Er verknüpft die Signale aller Manager mit den entsprechenden UI-Elementen und koordiniert den Gesamtzustand des Levels.
 <img width="369" height="auto" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
 
+
+# Map & Levelaufbau [Leon]
+
+Die Map bildet die räumliche Grundlage des Gameplays und ist bewusst klar, modular und erweiterbar aufgebaut. Sie definiert primär **begehbare Flächen**, **visuelle Abgrenzungen** und **Levelgrenzen** über das Tileset.  
+Interaktive Elemente wie **Stationen, CounterSlots und Spieler** sind fester Bestandteil der Level-Szene, werden jedoch **nicht über das Tileset**, sondern als **separate Szeneninstanzen** innerhalb des Levels platziert. Dadurch bleiben räumliche Struktur und Gameplay-Funktionalität klar voneinander getrennt.
+
+## Tileset: bewusste Reduktion auf Grundelemente
+
+Das verwendete Tileset ist absichtlich sehr minimal gehalten und besteht ausschließlich aus drei funktionalen Tile-Gruppen:
+
+- **Boden-Tiles**
+  - Küchenbereich: schwarz-weiße Fliesen
+  - Ess-/Servicebereich: Holzboden  
+
+- **Wand-Tiles (Innenwände)**
+  - dienen der visuellen Trennung von Küche und Essbereich
+  - haben keine Gameplay-Funktion, sondern strukturieren den Raum optisch
+
+- **Außenbegrenzung / Wand-Querschnitt**
+  - bildet die äußere Begrenzung der Map
+  - markiert klar das Ende des Levels und verhindert das Verlassen des Spielfelds
+
+Alle Tiles erfüllen ausschließlich **strukturelle und visuelle Aufgaben**. Es gibt keine „funktionalen“ Tiles für Stationen oder Gameplay-Logik.
+
+## Trennung von Map und Gameplay-Objekten
+
+Stationen, CounterSlots und andere interaktive Objekte sind **nicht Teil des Tilesets**, sondern eigenständige Szenen, die frei auf der Map platziert werden.
+
+Diese Trennung wurde bewusst gewählt:
+- Tiles definieren nur Raum, Laufwege und Grenzen
+- Stationen bringen Gameplay-Funktionalität
+- Änderungen am Level-Layout erfordern keine Änderungen an Stations- oder Player-Logik
+
+Dadurch bleibt das System übersichtlich und leicht wartbar.
+
+## Level-Vererbung & Wiederverwendbarkeit
+
+Alle Maps erben von einer gemeinsamen `Level`-Basisszene.  
+Diese enthält:
+- grundlegende Level-Logik (z.B. Zeit, Schwierigkeitsgrad, Zieldefinition)
+- Referenzen zu Playern, Managern und UI
+- gemeinsame Setup-Logik
+
+Neue Maps entstehen dadurch sehr einfach:
+1. Neue Szene anlegen, die von `Level` erbt
+2. Tilemap platzieren (Boden + Wände)
+3. Stationen und CounterSlots positionieren
+
+Gameplay-Logik muss dabei nicht neu implementiert werden, sondern wird automatisch übernommen.
+
+## Stationen & Direction-System im Levelkontext
+
+Da Stationen unabhängig vom Tileset platziert werden, müssen sie sich flexibel an unterschiedliche Positionen und Ausrichtungen anpassen.  
+Hier kommt das **Direction-System** der Stationen zum Einsatz:
+
+- Jede Station besitzt eine `direction` (UP, RIGHT, DOWN, LEFT)
+- Die Direction bestimmt:
+  - Sprite-Rotation
+  - Offsets von Content-Ankern
+  - Ausrichtung von Partikeleffekten
+
+Dadurch können identische Stationsszenen:
+- an Wänden
+- in Ecken
+- oder freistehend
+
+verwendet werden, ohne zusätzliche Varianten oder Assets zu benötigen.  
+Neue Maps lassen sich somit mit **minimalem Aufwand** variieren, obwohl sie auf denselben Stationen und demselben Tileset basieren.
+
+## Designziel
+
+Das Map-System verfolgt drei zentrale Ziele:
+
+1. **Klarheit**  
+   – klare visuelle Trennung von Küche, Essbereich und Außenraum
+
+2. **Modularität**  
+   – Tiles definieren Raum, Stationen definieren Gameplay
+
+3. **Erweiterbarkeit**  
+   – neue Level können schnell erstellt werden, ohne bestehende Systeme anzupassen
+
+Diese Architektur ermöglicht es, mit wenigen Bausteinen eine Vielzahl unterschiedlicher Level-Layouts zu erstellen, ohne Komplexität oder Redundanz im Code zu erzeugen.
+
 # In-Game UI-Widgets [Salam]
 Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisch auf den Spielverlauf reagieren und dem Spieler Feedback geben. Hier ebenfalls als Inspiration aus ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Insgesamt gibt es drei Widgets [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/36)|[2](https://github.com/s6l6m/HSDOENER/issues/65)]:
 1. **TimerWidget:** Visualisiert die verbleibende Level-Zeit. Wenn die Zeit unter dem Wert `time_left_warning` sinkt, so pulst es mit der Farbe Rot.
@@ -2659,6 +2743,3 @@ Das Logo wird an folgenden Stellen verwendet:
 - **Hauptmenü**: Ersetzt das ursprüngliche Text-Label durch eine Textur
 - **App-Icon**: Wird als Anwendungssymbol in der Taskleiste und auf dem Desktop angezeigt
 
----
-
-# Map, Tileset
