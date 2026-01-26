@@ -223,7 +223,7 @@ Hier wurde [ein Skript](https://github.com/s6l6m/HSDOENER/blob/main/scripts/came
 
 # Kunden, Warteschlange & Theke [Leonard]
 
-Issues:  [32](https://github.com/s6l6m/HSDOENER/issues/32), [45](https://github.com/s6l6m/HSDOENER/issues/45), [76](https://github.com/s6l6m/HSDOENER/issues/76)
+Issues:  [32](https://github.com/s6l6m/HSDOENER/issues/32), [45](https://github.com/s6l6m/HSDOENER/issues/45), [76](https://github.com/s6l6m/HSDOENER/issues/76), [62](https://github.com/s6l6m/HSDOENER/issues/62), [107](https://github.com/s6l6m/HSDOENER/issues/107)
 
 ## Systemübersicht
 
@@ -1139,6 +1139,7 @@ GameState.increase_games_lost()
 
 
 ## 1. Order-Objekt: Struktur und Erstellung
+Issues: [73](https://github.com/s6l6m/HSDOENER/issues/73)
 ### Datenstruktur
 Jede Bestellung wird durch ein Order-Objekt repräsentiert, das in order.gd definiert ist:
 
@@ -1301,13 +1302,13 @@ Nach der Übergabe prüft das Order-Objekt, wie gut die Bestellung erfüllt wurd
 * evaluate_time_left(): Berechnung der verbleibenden Zeit bis zum Ablauf des Zeitlimits
 
 Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kombiniert. Der Scoring Manager (scoring_manager.gd) berechnet daraus das Münz-Delta (Belohnung oder Abzug) und sendet ein Signal mit dem Ergebnis (order_evaluated). Die Bewertung und das Ergebnis werden im Spiel z. B. für die Anzeige von Münzen und das Levelziel verwendet.  
-Issues: [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.com/s6l6m/HSDOENER/issues/66)
+Issues: [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.com/s6l6m/HSDOENER/issues/66), [91](https://github.com/s6l6m/HSDOENER/issues/91)
 
 
 
 
 # Items und Zutaten (Ingredients/Items) [Leon, Leonard]
-Issues: [78](https://github.com/s6l6m/HSDOENER/issues/78)
+Issues: [78](https://github.com/s6l6m/HSDOENER/issues/78), [116](https://github.com/s6l6m/HSDOENER/issues/116)
 ## Frische der Zutaten [Leonard]
 Das Frische-System bewirkt, dass Gemüse-Zutaten (Tomate, Gurke, Salat, Zwiebel) mit der Zeit verderben, nachdem sie vom Spieler aufgehoben werden. Dies simuliert realistisches Gameplay, bei dem Spieler schnell arbeiten müssen, um hochwertige Döner zu servieren.
 Nur Gemüse verdirbt. Brot und Fleisch haben immer 100% Frische.
