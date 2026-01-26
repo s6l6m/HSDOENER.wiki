@@ -17,7 +17,7 @@ Beispiel Issue:
 	CI Pipeline funktioniert und ein Build getestet werden kann.
 	```
 - **Project Board**: Ein Project Board in GitHub dient als Tool, um den Status der Entwicklung für alle Mitglieder transparent zu machen und vereinfacht die Zuweisung von Issues/Tasks.
-- **GitHub Actions**: Um Fehler beim Export und Builds zu vermeiden und Plattformkompatiblität zu garantieren, wurden zwei Actions im Projekt erstellt:
+- **GitHub Actions** [Issues: [1](https://github.com/s6l6m/HSDOENER/issues/17)|[2](https://github.com/s6l6m/HSDOENER/issues/22)]: Um Fehler beim Export und Builds zu vermeiden und Plattformkompatiblität zu garantieren, wurden zwei Actions im Projekt erstellt:
 	- [**Workflow 1 (*Pull Requests*)**](https://github.com/s6l6m/HSDOENER/blob/main/.github/workflows/test_build.yml):  Automatisierter Export-Versuch für alle Zielplattformen (Windows, Mac und Linux)
 	- [**Workflow 2 (*Continuous Deployment*)**](https://github.com/s6l6m/HSDOENER/blob/main/.github/workflows/build.yml): Kompilierung des Projekts in Main-Branch und automatischer Upload der ausführbaren Dateien (Build Artifacts).
 # Merge-Management [Salam]
@@ -47,13 +47,13 @@ Folgende *Auto-loads* sind aus dem Framework eingebunden:
 <img width="794" height="auto" alt="Autoloads" src="https://github.com/user-attachments/assets/a220865b-ae06-4d73-9ac2-e688334fe7b0" />
 
 # UI-Theme [Salam]
-Ein zentraler Aspekt der UI ist eine konsistente visuelle Darstellung. Im Projekt wurde eine globale Theme-Resource [[`main.tres`](https://github.com/s6l6m/HSDOENER/blob/main/resources/themes/main.tres)] erstellt. Dies bietet viele Vorteile in Godot:
+Ein zentraler Aspekt der UI ist eine konsistente visuelle Darstellung. Im Projekt wurde eine globale Theme-Resource [[`main.tres`](https://github.com/s6l6m/HSDOENER/blob/main/resources/themes/main.tres)] erstellt [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/8)]. Dies bietet viele Vorteile in Godot:
 1. **Konsistenz**: Alle UI-Komponenten im Projekt in jeder Szene benutzen automatisch demselben Design.
 2. **Wartbarkeit**: Änderungen am Design müssen nur an einer Stelle vorgenommen werden und werden automatisch im gesamten Projekt übernommen.
 3. **Skalierbar**: Neue UI-Komponenten und Varianten werden für zukünftige Features einfacher integriert.
 <img width="1163" height="auto" alt="Theme" src="https://github.com/user-attachments/assets/449230a5-f2bb-421c-a166-3933295ed01c" />
 
-Das UI-Design orientiert sich maßgeblich an der Ästhetik von ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Ziel war eine intuitive und spielerische Benutzerführung.
+Das UI-Design orientiert sich maßgeblich an der Ästhetik von ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Ziel war eine intuitive und spielerische Benutzerführung [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/5)|[2](https://github.com/s6l6m/HSDOENER/issues/8)|[3](https://github.com/s6l6m/HSDOENER/issues/37)].
 - **Stil**: Menüs und Panels sind im **Papierformat** gestaltet, um eine organische und haptische Optik zu erzeugen.
 - **Farbgebung**: Die Farben wurden für eine klare visuelle Hierarchie und intuitive Bedienbarkeit optimiert.
 <img width="1915" height="auto" alt="Main Menu" src="https://github.com/user-attachments/assets/57ccd03c-db87-4aa0-8216-df2a378ba702" />
@@ -67,7 +67,7 @@ In [`default_bus_layout.tres`](https://github.com/s6l6m/HSDOENER/blob/main/defau
 <img width="447" height="auto" alt="Audio Lanes" src="https://github.com/user-attachments/assets/cbeba12f-171c-4700-839f-31cd3b20550c" />
 
 
-Für das In-Game Audio-Effekten wurde ein spezialisierter [`AudioPlayerManager`](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/audio_player_manager.tscn) entwickelt. Im Gegensatz zu den globalen Autoloads wird dieser nur innerhalb der Spielszenen instanziiert. Dabei ist folgendes wichtig:
+Für das In-Game Audio-Effekten wurde ein spezialisierter [`AudioPlayerManager`](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/audio_player_manager.tscn) entwickelt [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/86)]. Im Gegensatz zu den globalen Autoloads wird dieser nur innerhalb der Spielszenen instanziiert. Dabei ist folgendes wichtig:
 - **[AudioCue](https://github.com/s6l6m/HSDOENER/blob/main/scripts/audio/AudioCue.gd):** Eine eigene Ressourcen-Klasse, die Parameter wie `Lautstärke`,  `loop`, `unpausable` und den AudioStream bündelt. 
 <img width="509" height="235" alt="AudioCue example" src="https://github.com/user-attachments/assets/6da93041-2984-4346-b131-c8a25c0b528a" />
 
@@ -110,7 +110,7 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 <img width="369" height="auto" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
 
 # In-Game UI-Widgets [Salam]
-Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisch auf den Spielverlauf reagieren und dem Spieler Feedback geben. Hier ebenfalls als Inspiration aus ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Insgesamt gibt es drei Widgets:
+Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisch auf den Spielverlauf reagieren und dem Spieler Feedback geben. Hier ebenfalls als Inspiration aus ***Overcooked*** [[1]](https://www.gameuidatabase.com/gameData.php?id=496) [[2]](https://www.gameuidatabase.com/gameData.php?id=235). Insgesamt gibt es drei Widgets [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/36)|[2](https://github.com/s6l6m/HSDOENER/issues/65)]:
 1. **TimerWidget:** Visualisiert die verbleibende Level-Zeit. Wenn die Zeit unter dem Wert `time_left_warning` sinkt, so pulst es mit der Farbe Rot.
 <img width="189" height="auto" alt="time widget" src="https://github.com/user-attachments/assets/cb12043c-528e-488a-936f-255f28bf3890" />
 
@@ -122,7 +122,7 @@ Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisc
 <img width="869" height="auto" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
 
 # Level-Auswahl & Schwierigkeitsgrad [Salam]
-Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState**:
+Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState** [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/88):
 -   **Level-Selektion:** Der Spieler wählt in einem dedizierten Menü das gewünschte Szenario aus. Die entsprechende Level-ID wird im `GameState` hinterlegt, damit der `SceneLoader` beim Start die korrekte Map lädt
 -   **Schwierigkeitsgrade:** Es können verschiedene Stufen (z. B. Leicht, Mittel, Schwer) gewählt werden. Diese Auswahl beeinflusst globale Parameter wie:
     -   Die verfügbare **Gesamtzeit** im `TimeManager`.
