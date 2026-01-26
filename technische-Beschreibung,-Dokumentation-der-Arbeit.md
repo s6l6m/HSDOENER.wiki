@@ -107,6 +107,7 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 5. **ScoringManager:** Wertet abgegebene Bestellungen aus.
 6. **TutorialManager:** Steuert die Darstellung von Tutorials. Er prüft über den `LevelState`, ob Tutorials bereits gelesen wurden, und spielt diese sequenziell ab.
 7. **GameManager (Zentrale Instanz):** Dient als "Mediator". Er verknüpft die Signale aller Manager mit den entsprechenden UI-Elementen und koordiniert den Gesamtzustand des Levels.
+
 <img width="369" height="auto" alt="abstract level scene" src="https://github.com/user-attachments/assets/11bdd556-d2e2-438b-8842-93517b099073" />
 
 
@@ -115,7 +116,7 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 Die Map bildet die räumliche Grundlage des Gameplays und ist bewusst klar, modular und erweiterbar aufgebaut. Sie definiert primär **begehbare Flächen**, **visuelle Abgrenzungen** und **Levelgrenzen** über das Tileset.  
 Interaktive Elemente wie **Stationen, CounterSlots und Spieler** sind fester Bestandteil der Level-Szene, werden jedoch **nicht über das Tileset**, sondern als **separate Szeneninstanzen** innerhalb des Levels platziert. Dadurch bleiben räumliche Struktur und Gameplay-Funktionalität klar voneinander getrennt.
 
-<img width="252" height="263" alt="Szenenaufbau Level" src="https://github.com/user-attachments/assets/8fb64b11-7c19-4692-903c-12ebc8165e31" />
+<img width="252" height="auto" alt="Szenenaufbau Level" src="https://github.com/user-attachments/assets/8fb64b11-7c19-4692-903c-12ebc8165e31" />
 
 ## Tileset: bewusste Reduktion auf Grundelemente
 
@@ -135,7 +136,7 @@ Das verwendete Tileset ist absichtlich sehr minimal gehalten und besteht ausschl
 
 Alle Tiles erfüllen ausschließlich **strukturelle und visuelle Aufgaben**. Es gibt keine „funktionalen“ Tiles für Stationen oder Gameplay-Logik.
 
-<img width="514" height="344" alt="tileset" src="https://github.com/user-attachments/assets/03049c75-3a93-4c48-be2c-9ab18dd6c201" />
+<img width="514" height="auto" alt="tileset" src="https://github.com/user-attachments/assets/03049c75-3a93-4c48-be2c-9ab18dd6c201" />
 
 ## Trennung von Map und Gameplay-Objekten
 
@@ -769,7 +770,7 @@ update_visual()
 
   
 
-<img width="523" height="516" alt="image" src="https://github.com/user-attachments/assets/20af8a86-8321-4cb6-983a-6c8f35ccaee3" />
+<img width="523" height="auto" alt="image" src="https://github.com/user-attachments/assets/20af8a86-8321-4cb6-983a-6c8f35ccaee3" />
 
 
   
@@ -1385,7 +1386,7 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 
 
 **Formel**:
-<img width="268" height="50" alt="image" src="https://github.com/user-attachments/assets/559a3e5a-6578-4cd5-acfc-ef4f8ac6d224" />
+<img width="268" height="auto" alt="image" src="https://github.com/user-attachments/assets/559a3e5a-6578-4cd5-acfc-ef4f8ac6d224" />
  - es wird normalisierter Wert zurückgegeben, damit er in den Gesamtscore einfliessen kann
 
 ### Probleme & To-Dos
@@ -1769,11 +1770,11 @@ Die Dönerspieß-Sprites sind als Sprite-Sheets mit Rotations-Frames aufgebaut:
 
 **Normal (8 Frames):**
 
-<img width="512" height="256" alt="Dönerspieß Normal Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessnormal.png" />
+<img width="512" height="auto" alt="Dönerspieß Normal Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessnormal.png" />
 
 **Verbrannt (8 Frames):**
 
-<img width="512" height="256" alt="Dönerspieß Verbrannt Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessburnt.png" />
+<img width="512" height="auto" alt="Dönerspieß Verbrannt Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/workstations/content/doner/rotation/doenerspiessburnt.png" />
 
 Der Dönerspieß rotiert kontinuierlich mit zwei Zuständen:
 - `rotate_normal`: Normales, gares Fleisch
@@ -2323,13 +2324,13 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 
 ### Sprite-Sheets (alle Animationen)
 
-<img width="384" height="512" alt="Player 1 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%201.png" />
-<img width="384" height="512" alt="Player 2 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%202.png" />
+<img width="384" height="auto" alt="Player 1 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%201.png" />
+<img width="384" height="auto" alt="Player 2 Sprite Sheet" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player%202.png" />
 
 ### Idle-Sprites (Vorschau)
 
-<img width="128" height="128" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
-<img width="128" height="128" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
+<img width="128" height="auto" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
+<img width="128" height="auto" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
 
 ---
 
