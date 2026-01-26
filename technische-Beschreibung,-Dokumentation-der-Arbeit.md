@@ -115,6 +115,8 @@ Innerhalb der Level-Szene koordinieren spezialisierte Manager-Nodes den Spielflu
 Die Map bildet die räumliche Grundlage des Gameplays und ist bewusst klar, modular und erweiterbar aufgebaut. Sie definiert primär **begehbare Flächen**, **visuelle Abgrenzungen** und **Levelgrenzen** über das Tileset.  
 Interaktive Elemente wie **Stationen, CounterSlots und Spieler** sind fester Bestandteil der Level-Szene, werden jedoch **nicht über das Tileset**, sondern als **separate Szeneninstanzen** innerhalb des Levels platziert. Dadurch bleiben räumliche Struktur und Gameplay-Funktionalität klar voneinander getrennt.
 
+<img width="252" height="263" alt="Szenenaufbau Level" src="https://github.com/user-attachments/assets/8fb64b11-7c19-4692-903c-12ebc8165e31" />
+
 ## Tileset: bewusste Reduktion auf Grundelemente
 
 Das verwendete Tileset ist absichtlich sehr minimal gehalten und besteht ausschließlich aus drei funktionalen Tile-Gruppen:
@@ -132,6 +134,8 @@ Das verwendete Tileset ist absichtlich sehr minimal gehalten und besteht ausschl
   - markiert klar das Ende des Levels und verhindert das Verlassen des Spielfelds
 
 Alle Tiles erfüllen ausschließlich **strukturelle und visuelle Aufgaben**. Es gibt keine „funktionalen“ Tiles für Stationen oder Gameplay-Logik.
+
+<img width="514" height="344" alt="tileset" src="https://github.com/user-attachments/assets/03049c75-3a93-4c48-be2c-9ab18dd6c201" />
 
 ## Trennung von Map und Gameplay-Objekten
 
