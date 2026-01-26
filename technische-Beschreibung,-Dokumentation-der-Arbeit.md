@@ -1399,6 +1399,219 @@ var freshness: float = clamp(1.0 - (elapsed_sec / 60.0), 0.0, 1.0)
 
 ## Döner-Zutaten-Layering System [Leonard]
 Das Döner-Layering-System in HSDOENER ist ein zweischichtiges System, das logische Zutaten-Daten mit visueller Darstellung verbindet. Die `ingredients`-Liste enthält die logischen Daten. Die Layer-Sprites werden dynamisch aktiviert/deaktiviert basierend auf der Ingredienten-Liste.
+**Datei:** scenes/items/doner_entity.tscn
+
+
+
+```
+DonerEntity (Node2D, z_index=60)
+├── Plate (Sprite2D) ......................... Teller
+├── Base (Sprite2D, scale=0.666) ............ Döner-Basis
+└── Ingredients (Node2D, scale=0.666)
+├── brot_unten_1 (Sprite2D)
+├── fleisch_1, fleisch_2 (Sprite2D)
+├── tomate_1, tomate_2, tomate_3 (Sprite2D)
+├── salat_1, salat_2, salat_3 (Sprite2D)
+├── zwiebel_1, zwiebel_2, zwiebel_3 (Sprite2D)
+├── gurke_1, gurke_2, gurke_3 (Sprite2D)
+├── brot_oben_1 (Sprite2D)
+└── sosse_1 (Sprite2D)
+```
+
+
+
+**Z-Order (von hinten nach vorne):**
+
+1.  `_brot_unten` - Unteres Brot (Basis)
+
+2.  `_fleisch_layers[]` - Fleisch-Schichten
+
+3.  `_tomate_layers[]` - Tomaten
+
+4.  `_salat_layers[]` - Salat
+
+5.  `_zwiebel_layers[]` - Zwiebeln
+
+6.  `_gurke_layers[]` - Gurken
+
+7.  `_sosse` - Soße
+
+8.  `_brot_oben` - Oberes Brot (Deckel)
+
+
+
+### Layer-Sprites
+
+
+
+Die Layer-Sprites werden in `_ready()` erstellt:
+
+
+
+```gdscript
+func _build_doner_layers() -> void:
+# Brot
+_brot_unten = _create_layer_sprite("brot_unten_1",
+preload("res://assets/food/doener/brot-hinten.png"))
+# Fleisch (2 Layer)
+_fleisch_layers.append(_create_layer_sprite("fleisch_1",
+preload("res://assets/food/doener/fleisch.png")))
+_fleisch_layers.append(_create_layer_sprite("fleisch_2",
+preload("res://assets/food/doener/fleisch-2.png")))
+# Tomate (3 Layer)
+_tomate_layers.append(_create_layer_sprite("tomate_1",
+preload("res://assets/food/doener/tomate-1.png")))
+_tomate_layers.append(_create_layer_sprite("tomate_2",
+preload("res://assets/food/doener/tomate-2.png")))
+_tomate_layers.append(_create_layer_sprite("tomate_3",
+preload("res://assets/food/doener/tomate-3.png")))
+# ... weitere Layer ...
+_brot_oben = _create_layer_sprite("brot_oben_1",
+preload("res://assets/food/doener/brot-oben.png"))
+_sosse = _create_layer_sprite("sosse_1",
+preload("res://assets/food/doener/sosse.png"))
+```
+
+
+### Layer-Erstellung (Asset-Pipeline)
+
+
+
+Die visuellen Layer wurden durch einen strukturierten Design-Prozess erstellt:
+
+
+
+1.  **Komposition in Photoshop:** Alle Layer-Komponenten wurden in einer Photoshop-Datei kombiniert, um die Überlagering (Occlusion) der Zutaten zu visualisieren und die optimale Platzierung jedes Layers zu bestimmen.
+
+
+
+2.  **Export:** Jede Layer-Ebene wurde einzeln als PNG-Datei exportiert (z.B. `fleisch.png`, `tomate-1.png`, `salat-2.png`).
+
+
+
+3.  **Organisation:** Die PNG-Dateien werden zentral in `assets/food/doener/` gespeichert und via `preload()` in der `_build_doner_layers()`-Methode referenziert.
+
+
+
+
+
+## Datenfluss
+
+
+
+### Von Logical zu Visual
+
+
+
+```
+Spieler platziert Zutat
+↓
+Player.pick_up_item(IngredientEntity)
+↓
+DonerEntity.add_ingredient(IngredientEntity)
+↓
+Validierung (Vorbereitung, Brot-Regel)
+↓
+ingredients.append(ingredient)
+ingredient_freshness_data.append({...})
+IngredientEntity.queue_free()
+↓
+_apply_doner_layers()
+↓
+```
+
+
+
+### Visualisierungs-Prozess: `_apply_doner_layers()`
+
+
+
+```gdscript
+func _apply_doner_layers() -> void:
+_hide_all_layers()
+# Zähle Zutaten pro Typ
+var counts: Dictionary = {}
+for ing in ingredients:
+var key := _render_key_for_item_id(ing.item_id)
+counts[key] = int(counts.get(key, 0)) + 1
+# Aktiviere Brot wenn vorhanden
+if counts.has("brot"):
+_brot_unten.visible = true
+_brot_oben.visible = true
+# Aktiviere Layer basierend auf Anzahl
+_set_layers_visible(_fleisch_layers, int(counts.get("fleisch", 0)))
+_set_layers_visible(_tomate_layers, int(counts.get("tomate", 0)))
+_set_layers_visible(_salat_layers, int(counts.get("salat", 0)))
+_set_layers_visible(_zwiebel_layers, int(counts.get("zwiebel", 0)))
+_set_layers_visible(_gurke_layers, int(counts.get("gurke", 0)))
+# Soße wenn vorhanden
+if int(counts.get("sosse", 0)) > 0:
+_sosse.visible = true
+```
+
+
+
+### Mapping: `_render_key_for_item_id()`
+
+
+
+Konvertiert `item_id` in Render-Schlüssel:
+
+
+
+```gdscript
+func _render_key_for_item_id(id: StringName) -> StringName:
+match id:
+&"brot": return &"brot"
+&"fleisch": return &"fleisch"
+&"fleisch_burnt": return &"fleisch" # Verbranntes Fleisch = selbes Visuals
+&"tomate": return &"tomate"
+&"gurke": return &"gurke"
+&"salat": return &"salat"
+&"zwiebel": return &"zwiebel"
+&"sosse": return &"sosse"
+_: return &""
+```
+
+
+
+### Layer-Sichtbarkeit: `_set_layers_visible()`
+
+
+
+```gdscript
+func _set_layers_visible(layers: Array[Sprite2D], amount: int) -> void:
+# Beispiel: amount=2, layers.size()=3
+# → Layer 0 und 1 werden visible, 2 bleibt hidden
+var limit: int = mini(amount, layers.size())
+for i in range(limit):
+layers[i].visible = true
+```
+
+**Beispiel:**
+
+```
+ingredients: [brot, fleisch, fleisch, tomate]
+  
+counts = {
+"brot": 1,
+"fleisch": 2,
+"tomate": 1
+}
+  
+Ergebnis:
+├── brot_unten: visible = true
+├── brot_oben: visible = true
+├── fleisch_1: visible = true ✓
+├── fleisch_2: visible = true ✓
+├── fleisch_3: hidden
+├── tomate_1: visible = true ✓
+├── tomate_2: hidden
+├── tomate_3: hidden
+└── sosse: hidden
+```
+---
+
 
 # Stationen (Stations)
 ### Sprites [Leonard]
