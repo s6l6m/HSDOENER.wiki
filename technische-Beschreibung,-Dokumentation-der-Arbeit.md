@@ -2661,5 +2661,4 @@ Das Logo wird an folgenden Stellen verwendet:
 
 ---
 
-# Audio
 # Map, Tileset
