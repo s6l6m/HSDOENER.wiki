@@ -58,6 +58,8 @@ Das UI-Design orientiert sich maßgeblich an der Ästhetik von ***Overcooked*** 
 - **Farbgebung**: Die Farben wurden für eine klare visuelle Hierarchie und intuitive Bedienbarkeit optimiert.
 <img width="1915" height="auto" alt="Main Menu" src="https://github.com/user-attachments/assets/57ccd03c-db87-4aa0-8216-df2a378ba702" />
 
+<img width="3148" height="auto" alt="Settings" src="https://github.com/user-attachments/assets/7cf8d41f-145b-4ed2-9789-a2eb43fbf395" />
+
 
 # Audio [Salam]
 Das Audiosystem ist modular aufgebaut und trennt strikt zwischen globalen UI-Sounds und dynamischen In-Game Effekten.
@@ -212,7 +214,7 @@ Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisc
 
 # Level-Auswahl & Schwierigkeitsgrad [Salam, Leonard]
 Issues: [63](https://github.com/s6l6m/HSDOENER/issues/63), [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.com/s6l6m/HSDOENER/issues/66)
-Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState** [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/88):
+Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState** [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/88)]:
 -   **Level-Selektion:** Der Spieler wählt in einem dedizierten Menü das gewünschte Szenario aus. Die entsprechende Level-ID wird im `GameState` hinterlegt, damit der `SceneLoader` beim Start die korrekte Map lädt
 -   **Schwierigkeitsgrade:** Es können verschiedene Stufen (z. B. Leicht, Mittel, Schwer) gewählt werden. Diese Auswahl beeinflusst globale Parameter wie:
     -   Die verfügbare **Gesamtzeit** im `TimeManager`.
@@ -2348,21 +2350,14 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 
 Das Charakterauswahlsystem ermöglicht es beiden Spielern, vor Spielbeginn ihren Koch-Charakter auszuwählen. Das System ist inspiriert vom Mortal Kombat Auswahlbildschirm mit simultaner Spielerauswahl.
 
-### UI-Struktur
 
-Das Character Selection Menu besteht aus folgenden Hauptkomponenten:
+## Character Selection Menu UI [Salam]
+- UI-Verbesserungen mit dynamische Anzeige der Interaktionsbuttons für die aktuelle Benutzer
+- UI-Farben für jede Spieler
+- Verbesserung der Grid-Layout Struktur
 
-```
-CharacterSelectMenu (Control)
-├── P1CharacterGrid (GridContainer)    # Charakter-Buttons für Spieler 1
-├── P2CharacterGrid (GridContainer)    # Charakter-Buttons für Spieler 2
-├── P1Portrait / P2Portrait            # Große Vorschau des gewählten Charakters
-├── P1NameLabel / P2NameLabel          # Name des gewählten Charakters
-├── P1ReadyLabel / P2ReadyLabel        # "Bereit!" Anzeige
-├── StartButton                        # Spiel starten
-├── Navigation Hints                   # Dynamische Button-Icons
-└── CharacterSelectionManager          # Logik-Manager
-```
+<img width="3146" height="auto" alt="Character Selection menu" src="https://github.com/user-attachments/assets/be84c9dc-8ba4-4235-af19-b1f2e83c67c5" />
+
 
 ### CharacterSelectMenu Logik [Salah]
 
