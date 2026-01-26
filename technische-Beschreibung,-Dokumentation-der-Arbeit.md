@@ -205,7 +205,7 @@ Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisc
 
 <img width="869" height="auto" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
 
-# Level-Auswahl & Schwierigkeitsgrad [Salam]
+# Level-Auswahl & Schwierigkeitsgrad [Salam, Leonard]
 Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState** [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/88):
 -   **Level-Selektion:** Der Spieler wählt in einem dedizierten Menü das gewünschte Szenario aus. Die entsprechende Level-ID wird im `GameState` hinterlegt, damit der `SceneLoader` beim Start die korrekte Map lädt
 -   **Schwierigkeitsgrade:** Es können verschiedene Stufen (z. B. Leicht, Mittel, Schwer) gewählt werden. Diese Auswahl beeinflusst globale Parameter wie:
@@ -214,7 +214,7 @@ Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Aus
     -   Die **Frequenz** der Bestellungen im `OrderManager`.
 <img width="1916" height="auto" alt="Screenshot From 2026-01-25 21-48-54" src="https://github.com/user-attachments/assets/d30c1229-d9b6-4728-86b6-35c508fb4e30" />
 
-# Kamera-Tracking [Leonard, Salam]
+# Kamera-Tracking [Salam]
 Hier wurde [ein Skript](https://github.com/s6l6m/HSDOENER/blob/main/scripts/camera_movement.gd) zum Kamera hinzugefügt, womit die Kamera ihre Position dynamisch basierend auf den Spielern:
 -   **Spieler-Array:** Das Skript verwaltet ein Array, in dem die Referenzen beider Spieler-Nodes hinterlegt sind.
 -   **Mittelpunkt-Berechnung:** Die Kamera ermittelt in jedem Frame (`_physics_process`) den geometrischen Mittelpunkt zwischen beiden Spielern. Dies stellt sicher, dass beide Charaktere stets gleichmäßig im Bild zentriert sind.
