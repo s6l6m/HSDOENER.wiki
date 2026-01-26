@@ -2334,13 +2334,6 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 <img width="128" height="auto" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
 <img width="128" height="auto" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
 
----
-
-# Level-Management
-# Game Loop
-
----
-
 # UI und Menüs [Salah]
 
 > **Issue:** [#102 - Character Selection System Implementation](https://github.com/s6l6m/HSDOENER/issues/102)
