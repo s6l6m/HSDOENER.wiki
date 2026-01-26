@@ -878,7 +878,7 @@ Nächster Kunde kann bedient werden
 
 
 
-```
+
 
   
 
@@ -915,11 +915,6 @@ await customer.reached_target
 customer.queue_free()
 
 ```
-
-  
-
-**Cascade-Effekt:**
-
   
 
 ```
