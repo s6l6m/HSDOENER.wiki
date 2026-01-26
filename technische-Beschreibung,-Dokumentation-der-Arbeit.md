@@ -206,6 +206,7 @@ Die Benutzeroberfläche während des Gameplays besteht aus Widgets, die dynamisc
 <img width="869" height="auto" alt="order widget" src="https://github.com/user-attachments/assets/707a4eb0-6eed-4930-8e00-614d64aab953" />
 
 # Level-Auswahl & Schwierigkeitsgrad [Salam, Leonard]
+Issues: [63](https://github.com/s6l6m/HSDOENER/issues/63), [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.com/s6l6m/HSDOENER/issues/66)
 Um den Wiederspielwert und die Progression zu fördern, wurde ein System zur Auswahl von Leveln und deren Schwierigkeit implementiert. Die Steuerung und Speicherung der Auswahl erfolgt zentral über den globalen **GameState** [Issue:[1](https://github.com/s6l6m/HSDOENER/issues/88):
 -   **Level-Selektion:** Der Spieler wählt in einem dedizierten Menü das gewünschte Szenario aus. Die entsprechende Level-ID wird im `GameState` hinterlegt, damit der `SceneLoader` beim Start die korrekte Map lädt
 -   **Schwierigkeitsgrade:** Es können verschiedene Stufen (z. B. Leicht, Mittel, Schwer) gewählt werden. Diese Auswahl beeinflusst globale Parameter wie:
@@ -222,7 +223,7 @@ Hier wurde [ein Skript](https://github.com/s6l6m/HSDOENER/blob/main/scripts/came
 
 # Kunden, Warteschlange & Theke [Leonard]
 
-  
+Issues:  [32](https://github.com/s6l6m/HSDOENER/issues/32), [45](https://github.com/s6l6m/HSDOENER/issues/45), [76](https://github.com/s6l6m/HSDOENER/issues/76)
 
 ## Systemübersicht
 
@@ -1287,7 +1288,7 @@ func generate_small_doner() -> Array[Ingredient]:
     print("[DoenerGenerator] Order created:", ingredients.map(func(i): return i.name))
     return ingredients
 ```
-
+Issues: [78](https://github.com/s6l6m/HSDOENER/issues/78)
 **2. Zutaten sammeln und kombinieren**
 Der Spieler sammelt Zutaten als einzelne Items, die als eigene Objekte (z. B. IngredientEntity in ingredient_entity.gd) im Spiel existieren. Diese Items werden zunächst im Spielerobjekt gehalten (siehe player.gd, Feld held_item_entity).
 Der Spieler kann Zutaten auf einem Teller (PlateEntity, z. B. scenes/items/plate_entity.gd) ablegen. Das Dönerbrot selbst ist ein Objekt (z. B. DonerEntity in doner_entity.gd), das ein Array von Zutaten enthält. Der Teller dient als Sammelstelle, auf der Zutaten zu einem vollständigen Gericht zusammengefügt werden, bevor sie an den Kunden übergeben werden.
@@ -1299,13 +1300,14 @@ Nach der Übergabe prüft das Order-Objekt, wie gut die Bestellung erfüllt wurd
 * evaluate_freshness(): Berechnung der durchschnittlichen Frische der gelieferten Zutaten
 * evaluate_time_left(): Berechnung der verbleibenden Zeit bis zum Ablauf des Zeitlimits
 
-Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kombiniert. Der Scoring Manager (scoring_manager.gd) berechnet daraus das Münz-Delta (Belohnung oder Abzug) und sendet ein Signal mit dem Ergebnis (order_evaluated). Die Bewertung und das Ergebnis werden im Spiel z. B. für die Anzeige von Münzen und das Levelziel verwendet.
+Diese Teilbewertungen werden normalisiert und gewichtet zu einem Gesamtscore kombiniert. Der Scoring Manager (scoring_manager.gd) berechnet daraus das Münz-Delta (Belohnung oder Abzug) und sendet ein Signal mit dem Ergebnis (order_evaluated). Die Bewertung und das Ergebnis werden im Spiel z. B. für die Anzeige von Münzen und das Levelziel verwendet.  
+Issues: [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.com/s6l6m/HSDOENER/issues/66)
 
 
 
 
 # Items und Zutaten (Ingredients/Items) [Leon, Leonard]
-
+Issues: [78](https://github.com/s6l6m/HSDOENER/issues/78)
 ## Frische der Zutaten [Leonard]
 Das Frische-System bewirkt, dass Gemüse-Zutaten (Tomate, Gurke, Salat, Zwiebel) mit der Zeit verderben, nachdem sie vom Spieler aufgehoben werden. Dies simuliert realistisches Gameplay, bei dem Spieler schnell arbeiten müssen, um hochwertige Döner zu servieren.
 Nur Gemüse verdirbt. Brot und Fleisch haben immer 100% Frische.
@@ -2324,35 +2326,6 @@ Es stehen 6 verschiedene Spieler-Skins zur Auswahl, jeweils in 128px Auflösung.
 
 <img width="128" height="128" alt="Player 1 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player1idle.png" />
 <img width="128" height="128" alt="Player 2 Idle" src="https://raw.githubusercontent.com/s6l6m/HSDOENER/main/assets/sprites/player2idle.png" />
-
----
-
-# Frühe Order/NPC Implementierung [Salah]
-
-Im November 2025 wurde die erste Version des Bestellungssystems implementiert, die später von Leonard erweitert wurde. Diese frühe Arbeit legte den Grundstein für das ausgereiftere System.
-
-## Order Queue System [Salah]
-
-Die grundlegende Warteschlangen-Logik für Bestellungen wurde implementiert:
-- Bestellungen werden in einer Queue verwaltet
-- Kunden werden der Reihe nach bedient
-- System zur Validierung von korrekten/falschen Bestellungen
-
-## Serve Correct/Wrong Logik [Salah]
-
-Ein System zur Überprüfung, ob eine Bestellung korrekt erfüllt wurde:
-- Vergleich der gelieferten Zutaten mit den bestellten
-- Feedback an den Spieler (richtig/falsch)
-- Grundlage für das spätere Bewertungssystem
-
-## Logik-Trennung [Salah]
-
-Die Spiellogik wurde in separate Manager-Klassen aufgeteilt:
-- **Bessere Code-Organisation**: Jeder Manager hat eine klare Verantwortung
-- **Unabhängige Weiterentwicklung**: Teams können parallel an verschiedenen Systemen arbeiten
-- **Grundlage für GameManager**: Die spätere zentrale Spielsteuerung baut auf dieser Trennung auf
-
-Diese frühe Architekturentscheidung ermöglichte die modulare Struktur des finalen Spiels mit separaten Managern für Zeit, Bestellungen, Kunden und Bewertung.
 
 ---
 
