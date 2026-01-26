@@ -1307,9 +1307,8 @@ Issues: [33](https://github.com/s6l6m/HSDOENER/issues/33), [66](https://github.c
 
 
 
-# Items und Zutaten (Ingredients/Items) [Leon, Leonard]
+# Frische der Zutaten [Leonard]
 Issues: [78](https://github.com/s6l6m/HSDOENER/issues/78), [116](https://github.com/s6l6m/HSDOENER/issues/116)
-## Frische der Zutaten [Leonard]
 Das Frische-System bewirkt, dass Gemüse-Zutaten (Tomate, Gurke, Salat, Zwiebel) mit der Zeit verderben, nachdem sie vom Spieler aufgehoben werden. Dies simuliert realistisches Gameplay, bei dem Spieler schnell arbeiten müssen, um hochwertige Döner zu servieren.
 Nur Gemüse verdirbt. Brot und Fleisch haben immer 100% Frische.
 ### Ablauf
